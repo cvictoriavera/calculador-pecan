@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,7 +22,7 @@ const outputPath = path.join(__dirname, '..', zipFileName);
 
 // Crear el archivo zip
 const output = fs.createWriteStream(outputPath);
-const archive = archiver('zip', {
+const archive = new ZipArchive({
   zlib: { level: 9 } // Mejor compresión
 });
 

@@ -222,7 +222,7 @@ const Dashboard = () => {
                     border: "1px solid hsl(var(--border))",
                     borderRadius: "8px",
                   }}
-                  formatter={(value) => [`$${value.toLocaleString()}`, ""]}
+                  formatter={(value) => [`$${Number(value ?? 0).toLocaleString()}`, ""]}
                 />
                 <Legend />
                 <Line type="monotone" dataKey="ingresos" stroke="hsl(var(--accent))" strokeWidth={2} name="Ingresos" />

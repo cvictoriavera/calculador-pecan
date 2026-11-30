@@ -159,7 +159,7 @@ export function EditarCurvaRendimientoForm({ open, onOpenChange, onSave, editing
                         label={{ value: 'Kg por Planta', angle: -90, position: 'insideLeft' }}
                       />
                       <Tooltip
-                        formatter={(value: number) => [`${value} kg`, "Producción"]}
+                        formatter={(value) => [`${value ?? 0} kg`, "Producción"]}
                         labelFormatter={(label) => `Año ${label}`}
                       />
                       <Line

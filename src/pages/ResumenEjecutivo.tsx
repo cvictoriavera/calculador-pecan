@@ -157,7 +157,7 @@ export default function ResumenEjecutivo() {
                     ))}
                   </Pie>
                   <Tooltip 
-                    formatter={(val: number) => [`$ ${val.toLocaleString()} USD`, "Costo"]}
+                    formatter={(val) => [`$ ${Number(val ?? 0).toLocaleString()} USD`, "Costo"]}
                   />
                 </PieChart>
               </ResponsiveContainer>

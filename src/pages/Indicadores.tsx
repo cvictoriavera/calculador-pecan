@@ -1571,7 +1571,7 @@ function GraficosComparativosComponent({ data }: { data: ChartItem[] }) {
                 <XAxis dataKey="name" fontSize={11} angle={-15} textAnchor="end" />
                 <YAxis fontSize={11} tickFormatter={(val) => `$${val}`} />
                 <Tooltip
-                  formatter={(val: number) => [`$ ${val.toFixed(2)} USD/Kg`, "Costo/Kg"]}
+                  formatter={(val) => [`$ ${Number(val ?? 0).toFixed(2)} USD/Kg`, "Costo/Kg"]}
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
                 />
                 <Bar dataKey="costoPorKg" fill="#d97706" radius={[4, 4, 0, 0]} name="USD/Kg" />
@@ -1595,7 +1595,7 @@ function GraficosComparativosComponent({ data }: { data: ChartItem[] }) {
                 <XAxis dataKey="name" fontSize={11} angle={-15} textAnchor="end" />
                 <YAxis fontSize={11} />
                 <Tooltip
-                  formatter={(val: number) => [`${val.toLocaleString()} Kg/Ha`, "Rendimiento"]}
+                  formatter={(val) => [`${Number(val ?? 0).toLocaleString()} Kg/Ha`, "Rendimiento"]}
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
                 />
                 <Bar dataKey="rendimientoKgHa" fill="#059669" radius={[4, 4, 0, 0]} name="Kg/Ha" />
@@ -1619,7 +1619,7 @@ function GraficosComparativosComponent({ data }: { data: ChartItem[] }) {
                 <XAxis dataKey="name" fontSize={12} />
                 <YAxis fontSize={11} tickFormatter={(val) => `$${(val / 1000).toFixed(0)}k`} />
                 <Tooltip
-                  formatter={(val: number, name: string) => [`$ ${val.toLocaleString()} USD`, name]}
+                  formatter={(val, name) => [`$ ${Number(val ?? 0).toLocaleString()} USD`, String(name ?? "")]}
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
                 />
                 <Legend wrapperStyle={{ paddingTop: 10, fontSize: 12 }} />

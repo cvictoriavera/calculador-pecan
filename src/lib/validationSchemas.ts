@@ -100,7 +100,7 @@ export const staffItemSchema = z.object({
 
 export const gastosAdminFormSchema = z.object({
   type: z.literal("gastos-admin"),
-  gastosGenerales: z.record(z.number().min(0.01, "Valor debe ser mayor a 0")),
+  gastosGenerales: z.record(z.string(), z.number().min(0.01, "Valor debe ser mayor a 0")),
   staff: z.array(staffItemSchema),
   totalGenerales: z.number().min(0.01, "Total debe ser mayor a 0"),
   totalStaff: z.number().min(0.01, "Total debe ser mayor a 0"),
@@ -140,7 +140,7 @@ export const costosOportunidadFormSchema = z.object({
 
 // ============= COSECHA =============
 export const cosechaFormSchema = z.object({
-  valores: z.record(z.number().min(0, "Valor no puede ser negativo")),
+  valores: z.record(z.string(), z.number().min(0, "Valor no puede ser negativo")),
   total: z.number().min(0, "Total no puede ser negativo"),
 });
 

@@ -573,14 +573,15 @@ const Produccion = () => {
                       border: "1px solid hsl(var(--border))",
                       borderRadius: "8px",
                     }}
-                    formatter={(value: number, name: string) => {
+                    formatter={(value, name) => {
+                      const numVal = Number(value ?? 0);
                       if (name === "produccion") {
-                        return [value.toLocaleString() + " Kg", "Producción"];
+                        return [numVal.toLocaleString() + " Kg", "Producción"];
                       }
                       if (name === "facturacion") {
-                        return [formatCurrency(value, true), "Facturación"];
+                        return [formatCurrency(numVal, true), "Facturación"];
                       }
-                      return [value, name];
+                      return [value ?? "", String(name ?? "")];
                     }}
                   />
                   <Legend />
