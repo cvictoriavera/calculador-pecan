@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
-import type { 
-  FormattedRowItem, 
-  ProductorData, 
-  AgeBracketId, 
-  AgeBracketConfig, 
-  CellColor 
+import type {
+  FormattedRowItem,
+  ProductorData,
+  AgeBracketId,
+  AgeBracketConfig,
+  CellColor
 } from "@/types/indicadores";
 import { getAdminIndicadores } from "@/services/indicadoresService";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,12 +13,12 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
-import { 
-  Search, 
-  Download, 
-  Printer,  
-  TrendingUp,   
-  Trees, 
+import {
+  Search,
+  Download,
+  Printer,
+  TrendingUp,
+  Trees,
   Palette,
   BarChart3,
   Table as TableIcon,
@@ -32,15 +32,15 @@ import {
 } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { useNavigate } from "react-router-dom";
-import { 
-  ResponsiveContainer, 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  Legend 
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend
 } from "recharts";
 
 // Helper formatters
@@ -466,7 +466,7 @@ export default function Indicadores() {
   const filteredTotales = useMemo(() => {
     return dbProducers.filter(p => {
       const matchSearch = p.productor.toLowerCase().includes(search.toLowerCase()) ||
-                          p.finca.toLowerCase().includes(search.toLowerCase());
+        p.finca.toLowerCase().includes(search.toLowerCase());
       const matchProv = selectedProvincia === "TODAS" || p.provincia.toLowerCase() === selectedProvincia.toLowerCase();
       return matchSearch && matchProv;
     });
@@ -475,7 +475,7 @@ export default function Indicadores() {
   const filteredHa = useMemo(() => {
     return dynamicHaRows.filter(p => {
       const matchSearch = p.productor.toLowerCase().includes(search.toLowerCase()) ||
-                          p.finca.toLowerCase().includes(search.toLowerCase());
+        p.finca.toLowerCase().includes(search.toLowerCase());
       const matchProv = selectedProvincia === "TODAS" || p.provincia.toLowerCase() === selectedProvincia.toLowerCase();
       return matchSearch && matchProv;
     });
@@ -484,7 +484,7 @@ export default function Indicadores() {
   const filteredKilo = useMemo(() => {
     return dynamicKiloRows.filter(p => {
       const matchSearch = p.productor.toLowerCase().includes(search.toLowerCase()) ||
-                          p.finca.toLowerCase().includes(search.toLowerCase());
+        p.finca.toLowerCase().includes(search.toLowerCase());
       const matchProv = selectedProvincia === "TODAS" || p.provincia.toLowerCase() === selectedProvincia.toLowerCase();
       return matchSearch && matchProv;
     });
@@ -585,9 +585,9 @@ export default function Indicadores() {
       ]);
     });
 
-    const csvContent = "data:text/csv;charset=utf-8," + 
+    const csvContent = "data:text/csv;charset=utf-8," +
       [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
-    
+
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -641,7 +641,7 @@ export default function Indicadores() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-5">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground m-0">
+            <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">
               Indicadores
             </h1>
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 font-semibold px-2.5 py-0.5 gap-1.5">
@@ -735,20 +735,18 @@ export default function Indicadores() {
               <button
                 key={preset.id}
                 onClick={() => setSelectedAgeBracket(preset.id)}
-                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border flex items-center gap-2 cursor-pointer ${
-                  isActive
-                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                    : "bg-background text-foreground border-border hover:bg-muted/70"
-                }`}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border flex items-center gap-2 cursor-pointer ${isActive
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                  : "bg-background text-foreground border-border hover:bg-muted/70"
+                  }`}
                 title={preset.description}
               >
                 <span className="font-semibold">{preset.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-sm font-normal ${
-                    isActive
-                      ? "bg-primary-foreground/20 text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
-                  }`}
+                  className={`text-[10px] px-1.5 py-0.5 rounded-sm font-normal ${isActive
+                    ? "bg-primary-foreground/20 text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
+                    }`}
                 >
                   {preset.badge}
                 </span>
@@ -874,11 +872,10 @@ export default function Indicadores() {
                     <button
                       key={prov}
                       onClick={() => setSelectedProvincia(prov)}
-                      className={`px-2 py-1 rounded text-xs transition-colors cursor-pointer ${
-                        selectedProvincia === prov
-                          ? "bg-primary text-primary-foreground font-medium"
-                          : "bg-muted/60 text-muted-foreground hover:bg-muted"
-                      }`}
+                      className={`px-2 py-1 rounded text-xs transition-colors cursor-pointer ${selectedProvincia === prov
+                        ? "bg-primary text-primary-foreground font-medium"
+                        : "bg-muted/60 text-muted-foreground hover:bg-muted"
+                        }`}
                     >
                       {prov}
                     </button>
@@ -930,10 +927,9 @@ export default function Indicadores() {
                   </label>
                 </div>
 
-                <div 
-                  className={`hidden sm:flex items-center gap-2.5 text-xs transition-opacity duration-150 ${
-                    semaforoEnabled ? "opacity-100" : "opacity-35 grayscale"
-                  }`}
+                <div
+                  className={`hidden sm:flex items-center gap-2.5 text-xs transition-opacity duration-150 ${semaforoEnabled ? "opacity-100" : "opacity-35 grayscale"
+                    }`}
                 >
                   <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground font-medium">
                     <span className="w-2.5 h-2.5 rounded-xs bg-[#c6efce] border border-[#006100]/30 inline-block"></span>
@@ -953,50 +949,50 @@ export default function Indicadores() {
 
             {/* TAB 1: ALL TABLES */}
             <TabsContent value="todas" className="mt-4 space-y-8">
-              <TablaTotalesComponent 
-                data={filteredTotales} 
-                totals={displayTotals.totalGeneral} 
+              <TablaTotalesComponent
+                data={filteredTotales}
+                totals={displayTotals.totalGeneral}
                 ageLabel={ageStageLabel}
               />
-              <TablaPorHaComponent 
-                data={filteredHa} 
-                totals={displayTotals.totalPorHa} 
-                semaforoEnabled={semaforoEnabled} 
+              <TablaPorHaComponent
+                data={filteredHa}
+                totals={displayTotals.totalPorHa}
+                semaforoEnabled={semaforoEnabled}
                 ageLabel={ageStageLabel}
               />
-              <TablaPorKiloComponent 
-                data={filteredKilo} 
-                totals={displayTotals.totalPorKilo} 
-                semaforoEnabled={semaforoEnabled} 
+              <TablaPorKiloComponent
+                data={filteredKilo}
+                totals={displayTotals.totalPorKilo}
+                semaforoEnabled={semaforoEnabled}
                 ageLabel={ageStageLabel}
               />
             </TabsContent>
 
             {/* TAB 2: ONLY TOTALS */}
             <TabsContent value="totales" className="mt-4">
-              <TablaTotalesComponent 
-                data={filteredTotales} 
-                totals={displayTotals.totalGeneral} 
+              <TablaTotalesComponent
+                data={filteredTotales}
+                totals={displayTotals.totalGeneral}
                 ageLabel={ageStageLabel}
               />
             </TabsContent>
 
             {/* TAB 3: ONLY POR HA */}
             <TabsContent value="ha" className="mt-4">
-              <TablaPorHaComponent 
-                data={filteredHa} 
-                totals={displayTotals.totalPorHa} 
-                semaforoEnabled={semaforoEnabled} 
+              <TablaPorHaComponent
+                data={filteredHa}
+                totals={displayTotals.totalPorHa}
+                semaforoEnabled={semaforoEnabled}
                 ageLabel={ageStageLabel}
               />
             </TabsContent>
 
             {/* TAB 4: ONLY POR KILO */}
             <TabsContent value="kilo" className="mt-4">
-              <TablaPorKiloComponent 
-                data={filteredKilo} 
-                totals={displayTotals.totalPorKilo} 
-                semaforoEnabled={semaforoEnabled} 
+              <TablaPorKiloComponent
+                data={filteredKilo}
+                totals={displayTotals.totalPorKilo}
+                semaforoEnabled={semaforoEnabled}
                 ageLabel={ageStageLabel}
               />
             </TabsContent>
@@ -1015,13 +1011,13 @@ export default function Indicadores() {
 // ==========================================
 // COMPONENTE: TABLA 1 - INDICADORES (Totales)
 // ==========================================
-function TablaTotalesComponent({ 
-  data, 
-  totals, 
-  ageLabel 
-}: { 
-  data: ProductorData[]; 
-  totals: ProductorData; 
+function TablaTotalesComponent({
+  data,
+  totals,
+  ageLabel
+}: {
+  data: ProductorData[];
+  totals: ProductorData;
   ageLabel: string;
 }) {
   return (
@@ -1162,13 +1158,13 @@ function TablaTotalesComponent({
 // ==========================================
 // COMPONENTE: TABLA 2 - Por HA (Con Semáforo)
 // ==========================================
-function TablaPorHaComponent({ 
-  data, 
+function TablaPorHaComponent({
+  data,
   totals,
   semaforoEnabled,
   ageLabel
-}: { 
-  data: FormattedRowItem[]; 
+}: {
+  data: FormattedRowItem[];
   totals: FormattedRowItem;
   semaforoEnabled: boolean;
   ageLabel: string;
@@ -1354,13 +1350,13 @@ function TablaPorHaComponent({
 // ==========================================
 // COMPONENTE: TABLA 3 - Por KILO (Con Semáforo)
 // ==========================================
-function TablaPorKiloComponent({ 
-  data, 
+function TablaPorKiloComponent({
+  data,
   totals,
   semaforoEnabled,
   ageLabel
-}: { 
-  data: FormattedRowItem[]; 
+}: {
+  data: FormattedRowItem[];
   totals: FormattedRowItem;
   semaforoEnabled: boolean;
   ageLabel: string;
@@ -1574,7 +1570,7 @@ function GraficosComparativosComponent({ data }: { data: ChartItem[] }) {
                 <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                 <XAxis dataKey="name" fontSize={11} angle={-15} textAnchor="end" />
                 <YAxis fontSize={11} tickFormatter={(val) => `$${val}`} />
-                <Tooltip 
+                <Tooltip
                   formatter={(val: number) => [`$ ${val.toFixed(2)} USD/Kg`, "Costo/Kg"]}
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
                 />
@@ -1598,7 +1594,7 @@ function GraficosComparativosComponent({ data }: { data: ChartItem[] }) {
                 <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                 <XAxis dataKey="name" fontSize={11} angle={-15} textAnchor="end" />
                 <YAxis fontSize={11} />
-                <Tooltip 
+                <Tooltip
                   formatter={(val: number) => [`${val.toLocaleString()} Kg/Ha`, "Rendimiento"]}
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
                 />
@@ -1622,7 +1618,7 @@ function GraficosComparativosComponent({ data }: { data: ChartItem[] }) {
                 <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                 <XAxis dataKey="name" fontSize={12} />
                 <YAxis fontSize={11} tickFormatter={(val) => `$${(val / 1000).toFixed(0)}k`} />
-                <Tooltip 
+                <Tooltip
                   formatter={(val: number, name: string) => [`$ ${val.toLocaleString()} USD`, name]}
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
                 />

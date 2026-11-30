@@ -327,6 +327,19 @@ const Costos = () => {
   // Tabs principales: "resumen" | "historico" | "comparaciones"
   const [activeTab, setActiveTab] = useState<"resumen" | "historico" | "comparaciones">("resumen");
 
+  const currentTabLabel = useMemo(() => {
+    switch (activeTab) {
+      case "resumen":
+        return `Resumen de campaña ${currentCampaign}`;
+      case "historico":
+        return "Evolución histórica";
+      case "comparaciones":
+        return "Comparaciones";
+      default:
+        return "";
+    }
+  }, [activeTab, currentCampaign]);
+
   // Filtros de evolución histórica
   const [selectedHistoricalRubro, setSelectedHistoricalRubro] = useState<string>("all");
   const [timeRangeFilter, setTimeRangeFilter] = useState<"all" | "last3" | "last5" | "custom">("all");
@@ -529,6 +542,13 @@ const Costos = () => {
     getProductionPerHaVariation,
     productions,
   ]);
+
+  // Año anterior para la comparación de KPIs (usa la campaña anterior si existe o el año calendario previo)
+  const prevYearForComparison = prevCampaignYear ?? (currentYearNum - 1);
+  const hasPrevTotalCosts = Boolean(prevCampaignObj && totalCostosVariation.previous > 0);
+  const hasPrevCostPerHa = Boolean(prevCampaignObj && costoPorHaVariation.previous > 0);
+  const hasPrevProduction = Boolean(prevCampaignObj && kilosPorHaVariation.previous > 0);
+  const hasPrevCostPerKg = Boolean(prevCampaignObj && costoPorKgVariation.previous > 0);
 
   // Kilos cosechados en la campaña anterior
   const prevTotalKilos = useMemo(() => {
@@ -1357,14 +1377,19 @@ const Costos = () => {
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="p-4 md:p-6 space-y-6">
       {/* Header Principal */}
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-primary tracking-tight">
-            Costos Operativos
-          </h1>
-          <p className="text-xs sm:text-sm text-[#8f827a] mt-1 max-w-3xl leading-relaxed transition-all">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">
+              Costos Operativos
+            </h1>
+            <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary transition-colors">
+              {currentTabLabel}
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-[#8f827a] mt-1 max-w-xl leading-relaxed transition-all">
             {activeTab === "resumen" && (
               <>
                 Consulta los indicadores clave, la distribución por rubros y las variaciones anuales de la campaña <span className="font-semibold text-primary">{currentCampaign}</span> con respecto a la campaña <span className="font-semibold text-primary">{prevCampaignYear || "anterior"}</span>.
@@ -1489,12 +1514,12 @@ const Costos = () => {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <TrendingUp className="w-3.5 h-3.5 md:w-5 md:h-5 text-[#e08a28] shrink-0 stroke-[2.2]" />
-                    <p className="text-xs md:text-lg font-semibold text-primary">
+                    <p className="text-xs md:text-lg font-bold text-primary">
                       Costo Total Operativo
                     </p>
                   </div>
                   <div className="flex items-baseline justify-between flex-wrap gap-2 mt-2">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                    <span className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight">
                       ${formatDecimal(totalCostos, 2)}
                     </span>
                     <span className="text-xs sm:text-sm font-medium text-[#8f827a]">
@@ -1524,10 +1549,10 @@ const Costos = () => {
                 </div>
 
                 {/* Footer valor absoluto */}
-                <div className="-mx-5 -mb-5 mt-4 px-5 py-3 bg-background border-t border-stone-200/60 text-xs text-primary flex items-center justify-between gap-2">
+                <div className="-mx-5 -mb-5 mt-4 px-5 py-3 bg-muted/70 border-t border-stone-200/60 text-xs text-primary flex items-center justify-between gap-2">
                   {totalCostos <= 0 ? (
                     <>
-                      <span className="font-medium text-[#8f827a]">
+                      <span className="font-medium text-primary">
                         No has registrado costos aún
                       </span>
                       <button
@@ -1542,16 +1567,28 @@ const Costos = () => {
                         <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                       </button>
                     </>
+                  ) : !hasPrevTotalCosts ? (
+                    <>
+                      <span className="font-medium text-[#8f827a]">
+                        No has cargado datos en la campaña {prevYearForComparison}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentCampaign(prevYearForComparison)}
+                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                      >
+                        <span>Ir a campaña {prevYearForComparison}</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    </>
                   ) : (
                     <>
                       <span className="font-medium">
-                        {!prevCampaignYear
-                          ? "Sin campaña anterior"
-                          : totalCostosVariation.diff > 0
-                            ? `${formatCurrency(Math.abs(totalCostosVariation.diff))} más esta campaña`
-                            : totalCostosVariation.diff < 0
-                              ? `${formatCurrency(Math.abs(totalCostosVariation.diff))} menos esta campaña`
-                              : "Mismo total que la campaña anterior"}
+                        {totalCostosVariation.diff > 0
+                          ? `${formatCurrency(Math.abs(totalCostosVariation.diff))} más esta campaña`
+                          : totalCostosVariation.diff < 0
+                            ? `${formatCurrency(Math.abs(totalCostosVariation.diff))} menos esta campaña`
+                            : "Mismo total que la campaña anterior"}
                       </span>
                       {prevCampaignYear && (
                         <span className="text-[10px] text-primary/70 font-normal">vs {prevCampaignYear}</span>
@@ -1632,16 +1669,28 @@ const Costos = () => {
                         <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                       </button>
                     </>
+                  ) : !hasPrevCostPerHa ? (
+                    <>
+                      <span className="font-medium text-[#8f827a]">
+                        No has cargado datos en la campaña {prevYearForComparison}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentCampaign(prevYearForComparison)}
+                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                      >
+                        <span>Ir a campaña {prevYearForComparison}</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    </>
                   ) : (
                     <>
                       <span className="font-medium">
-                        {!prevCampaignYear
-                          ? "Sin campaña anterior"
-                          : costoPorHaVariation.diff > 0
-                            ? `$${formatDecimal(Math.abs(costoPorHaVariation.diff), 2)} USD/Ha más esta campaña`
-                            : costoPorHaVariation.diff < 0
-                              ? `$${formatDecimal(Math.abs(costoPorHaVariation.diff), 2)} USD/Ha menos esta campaña`
-                              : "Mismo costo/ha que la campaña anterior"}
+                        {costoPorHaVariation.diff > 0
+                          ? `$${formatDecimal(Math.abs(costoPorHaVariation.diff), 2)} USD/Ha más esta campaña`
+                          : costoPorHaVariation.diff < 0
+                            ? `$${formatDecimal(Math.abs(costoPorHaVariation.diff), 2)} USD/Ha menos esta campaña`
+                            : "Mismo costo/ha que la campaña anterior"}
                       </span>
                       {prevCampaignYear && (
                         <span className="text-[10px] text-primary/70 font-normal">vs {prevCampaignYear}</span>
@@ -1718,16 +1767,28 @@ const Costos = () => {
                         <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                       </Link>
                     </>
+                  ) : !hasPrevProduction ? (
+                    <>
+                      <span className="font-medium text-[#8f827a]">
+                        No has cargado datos en la campaña {prevYearForComparison}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentCampaign(prevYearForComparison)}
+                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                      >
+                        <span>Ir a campaña {prevYearForComparison}</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    </>
                   ) : (
                     <>
                       <span className="font-medium">
-                        {!prevCampaignYear
-                          ? "Sin campaña anterior"
-                          : kilosPorHaVariation.diff > 0
-                            ? `${formatDecimal(Math.abs(kilosPorHaVariation.diff), 2)} kg/ha más esta campaña`
-                            : kilosPorHaVariation.diff < 0
-                              ? `${formatDecimal(Math.abs(kilosPorHaVariation.diff), 2)} kg/ha menos esta campaña`
-                              : "Misma cosecha/ha que la campaña anterior"}
+                        {kilosPorHaVariation.diff > 0
+                          ? `${formatDecimal(Math.abs(kilosPorHaVariation.diff), 2)} kg/ha más esta campaña`
+                          : kilosPorHaVariation.diff < 0
+                            ? `${formatDecimal(Math.abs(kilosPorHaVariation.diff), 2)} kg/ha menos esta campaña`
+                            : "Misma cosecha/ha que la campaña anterior"}
                       </span>
                       {prevCampaignYear && (
                         <span className="text-[10px] text-primary/70 font-normal">vs {prevCampaignYear}</span>
@@ -1808,16 +1869,28 @@ const Costos = () => {
                         <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                       </button>
                     </>
+                  ) : !hasPrevCostPerKg ? (
+                    <>
+                      <span className="font-medium text-[#8f827a]">
+                        No has cargado datos en la campaña {prevYearForComparison}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentCampaign(prevYearForComparison)}
+                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                      >
+                        <span>Ir a campaña {prevYearForComparison}</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    </>
                   ) : (
                     <>
                       <span className="font-medium">
-                        {!prevCampaignYear
-                          ? "Sin campaña anterior"
-                          : costoPorKgVariation.diff > 0
-                            ? `$${formatDecimal(Math.abs(costoPorKgVariation.diff), 2)} USD/Kg más esta campaña`
-                            : costoPorKgVariation.diff < 0
-                              ? `$${formatDecimal(Math.abs(costoPorKgVariation.diff), 2)} USD/Kg menos esta campaña`
-                              : "Mismo costo/kg que la campaña anterior"}
+                        {costoPorKgVariation.diff > 0
+                          ? `$${formatDecimal(Math.abs(costoPorKgVariation.diff), 2)} USD/Kg más esta campaña`
+                          : costoPorKgVariation.diff < 0
+                            ? `$${formatDecimal(Math.abs(costoPorKgVariation.diff), 2)} USD/Kg menos esta campaña`
+                            : "Mismo costo/kg que la campaña anterior"}
                       </span>
                       {prevCampaignYear && (
                         <span className="text-[10px] text-primary/70 font-normal">vs {prevCampaignYear}</span>
