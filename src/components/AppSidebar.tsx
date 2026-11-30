@@ -1,4 +1,4 @@
-import { Home, Sprout, CalendarRange, DollarSign, Settings, TrendingUp, Package, ArrowLeft, HelpCircle, BarChart3, Table2 } from "lucide-react";
+import { Home, Sprout, CalendarRange, DollarSign, Settings, TrendingUp, Package, ArrowLeft, HelpCircle, BarChart3, Table2, User, LogOut, MoreVertical } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
   Sidebar,
@@ -11,7 +11,14 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { useLocation } from "react-router-dom";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "@/contexts/AppContext";
 import { useMemo } from "react";
 
@@ -34,16 +41,72 @@ const statisticalMenuItems = [
   { title: "Indicadores", url: "/indicadores", icon: Table2, adminOnly: true },
 ];
 
+interface PecanWindowSettings {
+  root?: string;
+  logoutUrl?: string;
+  isAdmin?: boolean;
+  userRoles?: string[];
+  userName?: string;
+}
+
+const getPecanSettings = (): PecanWindowSettings => {
+  const win = window as Window & {
+    pecanSettings?: PecanWindowSettings;
+    wpApiSettings?: PecanWindowSettings;
+  };
+  return win.pecanSettings || win.wpApiSettings || {};
+};
+
 export function AppSidebar() {
   const { open } = useSidebar();
-  const { isAdmin } = useApp();
+  const { user, isAdmin, isTrialMode, logout } = useApp();
   const location = useLocation();
+  const navigate = useNavigate();
   const isGlobalPage = ['/projects', '/resumen-ejecutivo', '/indicadores'].includes(location.pathname);
   const menuItems = isGlobalPage ? projectsMenuItems : projectMenuItems;
 
   const visibleStatisticalMenuItems = useMemo(() => {
     return statisticalMenuItems.filter(item => !item.adminOnly || isAdmin);
   }, [isAdmin]);
+
+  const producerName = useMemo(() => {
+    const settings = getPecanSettings();
+    return user?.name || user?.username || settings.userName || "Productor";
+  }, [user]);
+
+  const roleLabel = useMemo(() => {
+    const settings = getPecanSettings();
+    const roles: string[] = Array.isArray(user?.roles)
+      ? user.roles
+      : Array.isArray(settings.userRoles)
+        ? settings.userRoles
+        : [];
+    if (isAdmin || roles.includes("administrator")) {
+      return "Admin";
+    }
+    if (isTrialMode || roles.includes("subscriber")) {
+      return "Suscriptor";
+    }
+    return "Socio";
+  }, [user, isAdmin, isTrialMode]);
+
+  const handleLogout = () => {
+    logout();
+
+    const settings = getPecanSettings();
+    const apiRoot = typeof settings.root === 'string' ? settings.root : '';
+    const homeBase = apiRoot.includes('/wp-json')
+      ? apiRoot.split('/wp-json')[0].replace(/\/$/, '')
+      : window.location.origin;
+    const redirectTo = `${homeBase}/acceder/`;
+    const fallbackLogoutUrl = `${homeBase}/wp-login.php?action=logout&redirect_to=${encodeURIComponent(redirectTo)}`;
+    const rawLogoutUrl = settings.logoutUrl || fallbackLogoutUrl;
+    const logoutUrl = typeof rawLogoutUrl === 'string'
+      ? rawLogoutUrl.replace(/&amp;/g, '&')
+      : fallbackLogoutUrl;
+
+    window.location.replace(logoutUrl);
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -119,29 +182,64 @@ export function AppSidebar() {
           </SidebarGroup>
         )}
 
-        {/* Footer */}
+        {/* Footer: Perfil de usuario */}
         <div className="mt-auto p-3 border-t border-sidebar-border">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                {isGlobalPage ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                   <button
-                    className="hover:bg-sidebar-accent transition-colors no-underline w-full text-left"
+                    type="button"
+                    title={`${producerName} (${roleLabel})`}
+                    className="flex items-center gap-3 w-full rounded-lg p-1.5 text-left hover:bg-sidebar-accent transition-colors cursor-pointer"
                   >
-                    <HelpCircle className="h-5 w-5" />
-                    {open && <span className="ml-3"><a href="mailto:asistenciausuariocapp@gmail.com"> Ayuda / Soporte </a></span>}
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-primary mx-auto">
+                      <User className="h-4 w-4" />
+                    </div>
+                    {open && (
+                      <>
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <span className="text-sm font-semibold text-sidebar-foreground truncate leading-tight">
+                            {producerName}
+                          </span>
+                          <span className="text-xs text-sidebar-foreground/70 truncate leading-tight mt-0.5">
+                            {roleLabel}
+                          </span>
+                        </div>
+                        <MoreVertical className="h-4 w-4 shrink-0 text-sidebar-foreground/60" />
+                      </>
+                    )}
                   </button>
-                ) : (
-                  <NavLink
-                    to="/projects"
-                    className="hover:bg-sidebar-accent transition-colors no-underline"
-                    activeClassName="bg-sidebar-accent text-sidebar-primary font-semibold no-underline"
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                    {open && <span className="ml-3">Volver a Mis Proyectos</span>}
-                  </NavLink>
-                )}
-              </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="top" align="start" className="w-56">
+                  {location.pathname !== "/projects" && (
+                    <DropdownMenuItem onClick={() => navigate("/projects")}>
+                      <ArrowLeft className="h-4 w-4 mr-2" />
+                      Volver a Mis Proyectos
+                    </DropdownMenuItem>
+                  )}
+                  {!isGlobalPage && (
+                    <DropdownMenuItem onClick={() => navigate("/config")}>
+                      <Settings className="h-4 w-4 mr-2" />
+                      Configuración
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem asChild>
+                    <a
+                      href="mailto:asistenciausuariocapp@gmail.com"
+                      className="flex items-center cursor-pointer no-underline"
+                    >
+                      <HelpCircle className="h-4 w-4 mr-2" />
+                      Ayuda / Soporte
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Cerrar Sesión
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </SidebarMenuItem>
           </SidebarMenu>
         </div>

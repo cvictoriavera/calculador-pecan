@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,9 +22,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
   ComposedChart,
   BarChart,
   Bar,
@@ -326,24 +323,32 @@ const Costos = () => {
 
   // Tabs principales: "resumen" | "historico" | "comparaciones"
   const [activeTab, setActiveTab] = useState<"resumen" | "historico" | "comparaciones">("resumen");
-
-  const currentTabLabel = useMemo(() => {
-    switch (activeTab) {
-      case "resumen":
-        return `Resumen de campaña ${currentCampaign}`;
-      case "historico":
-        return "Evolución histórica";
-      case "comparaciones":
-        return "Comparaciones";
-      default:
-        return "";
-    }
-  }, [activeTab, currentCampaign]);
+  const [showAllRubrosDistribution, setShowAllRubrosDistribution] = useState<boolean>(false);
+  const [visibleLegendCount, setVisibleLegendCount] = useState<number>(99);
+  const legendContainerRef = useRef<HTMLDivElement | null>(null);
+  const legendMeasureRef = useRef<HTMLDivElement | null>(null);
 
   // Filtros de evolución histórica
   const [selectedHistoricalRubro, setSelectedHistoricalRubro] = useState<string>("all");
-  const [timeRangeFilter, setTimeRangeFilter] = useState<"all" | "last3" | "last5" | "custom">("all");
+  const [timeRangeFilter, setTimeRangeFilter] = useState<"all" | "last3" | "last5" | "custom">("last5");
   const [mostrarCostoKg, setMostrarCostoKg] = useState<boolean>(true);
+
+  const selectedHistoricalCategory =
+    selectedHistoricalRubro !== "all"
+      ? CATEGORIES_CONFIG[selectedHistoricalRubro]
+      : undefined;
+  const historicalBarColor =
+    selectedHistoricalCategory?.color ||
+    (selectedHistoricalRubro !== "all"
+      ? categoriaColors[selectedHistoricalRubro]
+      : undefined) ||
+    "#54443e";
+  const historicalBarLabel = selectedHistoricalCategory
+    ? `Costo Total (${selectedHistoricalCategory.label})`
+    : "Costo Total";
+  const historicalLineLabel = selectedHistoricalCategory
+    ? `Costo por Kilo (${selectedHistoricalCategory.label})`
+    : "Costo por Kilo";
 
   // Estados para Tab 3: Comparaciones
   const [ageRangePreset, setAgeRangePreset] = useState<"young" | "9-11" | "custom">("9-11");
@@ -729,19 +734,66 @@ const Costos = () => {
       });
   }, [costsByCategory, totalCostos]);
 
-  // Datos para el Donut Chart
-  const donutData = useMemo(() => {
-    const activeSlices = breakdownList.filter((item) => item.amount > 0);
-    if (activeSlices.length === 0) {
-      return [{ name: "Sin costos", value: 1, color: "#e5e0d8", percentage: 0 }];
-    }
-    return activeSlices.map((item) => ({
-      name: item.label,
-      value: item.amount,
-      color: item.color,
-      percentage: item.percentage,
-    }));
+  // Rubros activos (con costo > 0) para la barra horizontal de distribución
+  const activeBreakdownList = useMemo(() => {
+    return breakdownList.filter((item) => item.amount > 0);
   }, [breakdownList]);
+
+  // Calcular cuántas etiquetas de rubros entran en una fila según el ancho disponible
+  useEffect(() => {
+    if (activeTab !== "resumen" || activeBreakdownList.length === 0) return;
+
+    const calculateVisibleCount = () => {
+      const container = legendContainerRef.current;
+      const measureEl = legendMeasureRef.current;
+      if (!container || !measureEl) return;
+
+      const containerWidth = container.clientWidth;
+      if (containerWidth <= 0) return;
+
+      const itemNodes = Array.from(
+        measureEl.querySelectorAll<HTMLElement>("[data-legend-item]")
+      );
+      const moreNode = measureEl.querySelector<HTMLElement>("[data-legend-more]");
+      const gap = 16; // gap-x-4
+      const moreWidth = moreNode ? Math.ceil(moreNode.getBoundingClientRect().width) : 64;
+
+      const itemWidths = itemNodes.map((el) => Math.ceil(el.getBoundingClientRect().width));
+      const totalWidthAll =
+        itemWidths.reduce((sum, w) => sum + w, 0) +
+        Math.max(0, itemWidths.length - 1) * gap;
+
+      if (totalWidthAll <= containerWidth) {
+        setVisibleLegendCount(activeBreakdownList.length);
+        return;
+      }
+
+      let used = 0;
+      let count = 0;
+      for (let i = 0; i < itemWidths.length; i++) {
+        const nextWidth = (count > 0 ? gap : 0) + itemWidths[i];
+        if (used + nextWidth + gap + moreWidth <= containerWidth) {
+          used += nextWidth;
+          count++;
+        } else {
+          break;
+        }
+      }
+
+      setVisibleLegendCount(Math.max(1, count));
+    };
+
+    calculateVisibleCount();
+
+    const observer = new ResizeObserver(() => {
+      calculateVisibleCount();
+    });
+    if (legendContainerRef.current) {
+      observer.observe(legendContainerRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [activeBreakdownList, activeTab]);
 
   // Rubros que tienen costos en esta campaña para la tabla de "Detalle de Costos"
   const registeredCategoriesList = useMemo(() => {
@@ -1378,82 +1430,127 @@ const Costos = () => {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      {/* Header Principal */}
-      <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">
-              Costos Operativos
-            </h1>
-            <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary transition-colors">
-              {currentTabLabel}
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-[#8f827a] mt-1 max-w-xl leading-relaxed transition-all">
-            {activeTab === "resumen" && (
-              <>
-                Consulta los indicadores clave, la distribución por rubros y las variaciones anuales de la campaña <span className="font-semibold text-primary">{currentCampaign}</span> con respecto a la campaña <span className="font-semibold text-primary">{prevCampaignYear || "anterior"}</span>.
-              </>
-            )}
-            {activeTab === "historico" && (
-              <>
-                Analiza la evolución de tus costos operativos a lo largo de los años, identificando tendencias multianuales en el total, por hectárea y por kilo producido.
-              </>
-            )}
-            {activeTab === "comparaciones" && (
-              <>
-                Compara tus costos totales y por rubro (USD/Ha y USD/Kg) de la campaña <span className="font-semibold text-primary">{currentCampaign}</span> frente a la media de otros productores según el rango de edad de los montes.
-              </>
-            )}
-          </p>
-        </div>
-        <Button
-          onClick={() => {
-            setEditingCosto(null);
-            setSheetOpen(true);
-          }}
-          className="bg-[#4a3e39] hover:bg-[#3d322d] text-white px-5 py-2.5 rounded-xl font-medium gap-2 shadow-xs transition-colors shrink-0"
-        >
-          <Plus className="h-4 w-4 stroke-[2.5]" />
-          Nuevo Costo
-        </Button>
-      </div>
+      {/* Barra superior unificada: Título + Selector de Campaña | Tabs + CTA */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">
+            Costos Operativos
+          </h1>
 
-      {/* Selector de Tabs Principales (Pill Bar) */}
-      <div className="inline-flex p-1 bg-muted/70 rounded-xl ">
-        <button
-          onClick={() => setActiveTab("resumen")}
-          className={cn(
-            "px-5 py-2 rounded-lg text-sm font-medium transition-all",
-            activeTab === "resumen"
-              ? "bg-background text-primary hover:text-accent shadow-xs font-semibold"
-              : "text-[#8c7b70] hover:text-accent"
+          {activeTab !== "historico" && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => prevCampaignYear && setCurrentCampaign(prevCampaignYear)}
+                disabled={!prevCampaignYear}
+                title="Campaña anterior"
+                aria-label="Campaña anterior"
+                className={cn(
+                  "p-1.5 rounded-lg transition-colors",
+                  prevCampaignYear
+                    ? "text-[#8c735d] hover:text-primary hover:bg-muted/70 cursor-pointer"
+                    : "text-[#c2b6ab] cursor-not-allowed opacity-50"
+                )}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+
+              <div className="relative">
+                <select
+                  value={currentYearNum}
+                  onChange={(e) => setCurrentCampaign(Number(e.target.value))}
+                  aria-label="Seleccionar campaña"
+                  className="appearance-none bg-white border border-stone-200 text-primary text-xs sm:text-sm font-medium rounded-xl px-3 py-1.5 pr-8 focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
+                >
+                  {sortedCampaignYears.length > 0 ? (
+                    sortedCampaignYears.map((year) => {
+                      const cObj = campaigns.find((c) => Number(c.year) === year);
+                      const label = cObj?.campaign_name
+                        ? cObj.campaign_name.toLowerCase().includes("campaña")
+                          ? cObj.campaign_name
+                          : `Campaña ${cObj.campaign_name}`
+                        : `Campaña ${year}`;
+                      return (
+                        <option key={year} value={year}>
+                          {label}
+                        </option>
+                      );
+                    })
+                  ) : (
+                    <option value={currentYearNum}>Campaña {currentCampaign}</option>
+                  )}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-stone-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => nextCampaignYear && setCurrentCampaign(nextCampaignYear)}
+                disabled={!nextCampaignYear}
+                title="Siguiente campaña"
+                aria-label="Siguiente campaña"
+                className={cn(
+                  "p-1.5 rounded-lg transition-colors",
+                  nextCampaignYear
+                    ? "text-[#8c735d] hover:text-primary hover:bg-muted/70 cursor-pointer"
+                    : "text-[#c2b6ab] cursor-not-allowed opacity-50"
+                )}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           )}
-        >
-          Resumen de campaña {currentCampaign}
-        </button>
-        <button
-          onClick={() => setActiveTab("historico")}
-          className={cn(
-            "px-5 py-2 rounded-lg text-sm font-medium transition-all",
-            activeTab === "historico"
-              ? "bg-white text-primary hover:text-accent shadow-xs font-semibold"
-              : "text-[#8c7b70] hover:text-accent"
-          )}
-        >
-          Evolución histórica
-        </button>
-        <button
-          onClick={() => setActiveTab("comparaciones")}
-          className={cn(
-            "px-5 py-2 rounded-lg text-sm font-medium transition-all",
-            activeTab === "comparaciones"
-              ? "bg-white text-primary hover:text-accent shadow-xs font-semibold"
-              : "text-[#8c7b70] hover:text-accent"
-          )}
-        >
-          Comparaciones
-        </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Selector de Tabs Principales (Pill Bar) */}
+          <div className="inline-flex flex-wrap p-1 bg-muted/70 rounded-xl">
+            <button
+              onClick={() => setActiveTab("resumen")}
+              className={cn(
+                "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all",
+                activeTab === "resumen"
+                  ? "bg-background text-primary hover:text-accent shadow-xs font-semibold"
+                  : "text-[#8c7b70] hover:text-accent"
+              )}
+            >
+              Resumen de campaña {currentCampaign}
+            </button>
+            <button
+              onClick={() => setActiveTab("historico")}
+              className={cn(
+                "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all",
+                activeTab === "historico"
+                  ? "bg-white text-primary hover:text-accent shadow-xs font-semibold"
+                  : "text-[#8c7b70] hover:text-accent"
+              )}
+            >
+              Evolución histórica
+            </button>
+            <button
+              onClick={() => setActiveTab("comparaciones")}
+              className={cn(
+                "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all",
+                activeTab === "comparaciones"
+                  ? "bg-white text-primary hover:text-accent shadow-xs font-semibold"
+                  : "text-[#8c7b70] hover:text-accent"
+              )}
+            >
+              Comparaciones
+            </button>
+          </div>
+
+          <Button
+            onClick={() => {
+              setEditingCosto(null);
+              setSheetOpen(true);
+            }}
+            className="bg-[#4a3e39] hover:bg-[#3d322d] text-white px-5 py-2 rounded-xl font-medium gap-2 shadow-xs transition-colors shrink-0"
+          >
+            <Plus className="h-4 w-4 stroke-[2.5]" />
+            Cargar Costos
+          </Button>
+        </div>
       </div>
 
       {/* ========================================================= */}
@@ -1461,71 +1558,62 @@ const Costos = () => {
       {/* ========================================================= */}
       {activeTab === "resumen" && (
         <div className="space-y-6 animate-in fade-in-50 duration-200">
-          {/* Navegación entre campañas */}
-          <div className="flex items-center justify-between gap-4 text-sm pt-1">
-            <div className="flex-1 flex justify-start">
-              <button
-                onClick={() => prevCampaignYear && setCurrentCampaign(prevCampaignYear)}
-                disabled={!prevCampaignYear}
-                className={cn(
-                  "flex items-center gap-1.5 font-medium transition-colors",
-                  prevCampaignYear
-                    ? "text-[#8c735d] hover:text-[#524135] cursor-pointer"
-                    : "text-[#c2b6ab] cursor-not-allowed opacity-50"
-                )}
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Campaña anterior</span>
-              </button>
-            </div>
 
-            <h2 className="text-base sm:text-lg md:text-xl font-bold text-primary text-center tracking-tight px-2">
-              {currentCampaignObj?.campaign_name
-                ? currentCampaignObj.campaign_name.toLowerCase().includes("campaña")
-                  ? currentCampaignObj.campaign_name
-                  : `Campaña ${currentCampaignObj.campaign_name}`
-                : `Campaña ${currentCampaign}`}
-            </h2>
+          {/* Fila Superior: 4 KPIs horizontales compactas */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+            {/* Card 1: Total Costos Operativos */}
+            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm md:text-base font-semibold text-primary">
+                  Costo Total Operativo
+                </p>
+                <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-[#e08a28] shrink-0 stroke-[2.2]" />
+              </div>
 
-            <div className="flex-1 flex justify-end">
-              <button
-                onClick={() => nextCampaignYear && setCurrentCampaign(nextCampaignYear)}
-                disabled={!nextCampaignYear}
-                className={cn(
-                  "flex items-center gap-1.5 font-medium transition-colors",
-                  nextCampaignYear
-                    ? "text-[#8c735d] hover:text-[#524135] cursor-pointer"
-                    : "text-[#c2b6ab] cursor-not-allowed opacity-50"
-                )}
-              >
-                <span>Siguiente campaña</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                  ${formatDecimal(totalCostos, 2)}
+                </span>
+                <span className="text-xs sm:text-sm font-medium text-[#8f827a] shrink-0">
+                  USD
+                </span>
+              </div>
 
-          {/* Fila Superior: KPIs (2x2), Desglose %, Gráfico Circular a la misma altura */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-stretch">
-            {/* Columna 1 y 2: Matriz 2x2 de KPIs (2 columnas y 2 filas) */}
-            <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 h-full">
-
-              {/* Card 1: Total Costos Operativos */}
-              <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-xs flex flex-col justify-between shadow-md h-full overflow-hidden">
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <TrendingUp className="w-3.5 h-3.5 md:w-5 md:h-5 text-[#e08a28] shrink-0 stroke-[2.2]" />
-                    <p className="text-xs md:text-lg font-bold text-primary">
-                      Costo Total Operativo
-                    </p>
-                  </div>
-                  <div className="flex items-baseline justify-between flex-wrap gap-2 mt-2">
-                    <span className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight">
-                      ${formatDecimal(totalCostos, 2)}
+              <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs min-h-[22px]">
+                {totalCostos <= 0 ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin costos registrados
                     </span>
-                    <span className="text-xs sm:text-sm font-medium text-[#8f827a]">
-                      USD
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCosto(null);
+                        setSheetOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Agregar costo</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </>
+                ) : !hasPrevTotalCosts ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin datos en {prevYearForComparison}
                     </span>
-                    {totalCostos > 0 && totalCostosVariation.percentage !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentCampaign(prevYearForComparison)}
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Ir a {prevYearForComparison}</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex items-center flex-wrap gap-1.5">
+                    {totalCostosVariation.percentage !== null && (
                       <span
                         className={cn(
                           "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border",
@@ -1545,76 +1633,85 @@ const Costos = () => {
                         {formatDecimal(totalCostosVariation.percentage, 1)}%
                       </span>
                     )}
+                    <span className="font-medium text-primary/80">
+                      {totalCostosVariation.diff > 0
+                        ? `+${formatCurrency(Math.abs(totalCostosVariation.diff))}`
+                        : totalCostosVariation.diff < 0
+                          ? `-${formatCurrency(Math.abs(totalCostosVariation.diff))}`
+                          : "$0"}
+                      {prevCampaignYear ? ` vs ${prevCampaignYear}` : ""}
+                    </span>
                   </div>
-                </div>
+                )}
+              </div>
+            </div>
 
-                {/* Footer valor absoluto */}
-                <div className="-mx-5 -mb-5 mt-4 px-5 py-3 bg-muted/70 border-t border-stone-200/60 text-xs text-primary flex items-center justify-between gap-2">
-                  {totalCostos <= 0 ? (
-                    <>
-                      <span className="font-medium text-primary">
-                        No has registrado costos aún
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingCosto(null);
-                          setSheetOpen(true);
-                        }}
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                      >
-                        <span>Agregar costo</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </button>
-                    </>
-                  ) : !hasPrevTotalCosts ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has cargado datos en la campaña {prevYearForComparison}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setCurrentCampaign(prevYearForComparison)}
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                      >
-                        <span>Ir a campaña {prevYearForComparison}</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-medium">
-                        {totalCostosVariation.diff > 0
-                          ? `${formatCurrency(Math.abs(totalCostosVariation.diff))} más esta campaña`
-                          : totalCostosVariation.diff < 0
-                            ? `${formatCurrency(Math.abs(totalCostosVariation.diff))} menos esta campaña`
-                            : "Mismo total que la campaña anterior"}
-                      </span>
-                      {prevCampaignYear && (
-                        <span className="text-[10px] text-primary/70 font-normal">vs {prevCampaignYear}</span>
-                      )}
-                    </>
-                  )}
-                </div>
+            {/* Card 2: Costo Total por Ha */}
+            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm md:text-base font-semibold text-primary">
+                  Costo Total por Ha
+                </p>
+                <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-[#3b82f6] shrink-0 stroke-[2.2]" />
               </div>
 
-              {/* Card 2: Costo Total por ha */}
-              <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-xs flex flex-col justify-between shadow-md h-full overflow-hidden">
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <TrendingUp className="w-3.5 h-3.5 md:w-5 md:h-5 text-[#3b82f6] shrink-0 stroke-[2.2]" />
-                    <p className="text-xs md:text-lg font-semibold text-primary">
-                      Costo Total por ha
-                    </p>
-                  </div>
-                  <div className="flex items-baseline justify-between flex-wrap gap-2 mt-2">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
-                      ${formatDecimal(costoPorHectarea, 2)}
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                  ${formatDecimal(costoPorHectarea, 2)}
+                </span>
+                <span className="text-xs sm:text-sm font-medium text-[#8f827a] shrink-0">
+                  USD/Ha
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs min-h-[22px]">
+                {totalAreaPlantada <= 0 ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin lotes registrados
                     </span>
-                    <span className="text-xs sm:text-sm font-medium text-[#8f827a]">
-                      USD/Ha
+                    <Link
+                      to="/montes"
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Ir a montes</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </>
+                ) : totalCostos <= 0 ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin costos registrados
                     </span>
-                    {totalAreaPlantada > 0 && totalCostos > 0 && costoPorHaVariation.percentage !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCosto(null);
+                        setSheetOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Agregar costo</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </>
+                ) : !hasPrevCostPerHa ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin datos en {prevYearForComparison}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentCampaign(prevYearForComparison)}
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Ir a {prevYearForComparison}</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex items-center flex-wrap gap-1.5">
+                    {costoPorHaVariation.percentage !== null && (
                       <span
                         className={cn(
                           "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border",
@@ -1634,89 +1731,81 @@ const Costos = () => {
                         {formatDecimal(costoPorHaVariation.percentage, 1)}%
                       </span>
                     )}
+                    <span className="font-medium text-primary/80">
+                      {costoPorHaVariation.diff > 0
+                        ? `+$${formatDecimal(Math.abs(costoPorHaVariation.diff), 2)}`
+                        : costoPorHaVariation.diff < 0
+                          ? `-$${formatDecimal(Math.abs(costoPorHaVariation.diff), 2)}`
+                          : "$0,00"}
+                      {prevCampaignYear ? ` vs ${prevCampaignYear}` : ""}
+                    </span>
                   </div>
-                </div>
+                )}
+              </div>
+            </div>
 
-                {/* Footer valor absoluto */}
-                <div className="-mx-5 -mb-5 mt-4 px-5 py-3 bg-background border-t border-stone-200/60 text-xs text-primary flex items-center justify-between gap-2">
-                  {totalAreaPlantada <= 0 ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has registrado tus lotes aún
-                      </span>
-                      <Link
-                        to="/montes"
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                      >
-                        <span>Ir a montes</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </Link>
-                    </>
-                  ) : totalCostos <= 0 ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has registrado costos aún
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingCosto(null);
-                          setSheetOpen(true);
-                        }}
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                      >
-                        <span>Agregar costo</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </button>
-                    </>
-                  ) : !hasPrevCostPerHa ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has cargado datos en la campaña {prevYearForComparison}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setCurrentCampaign(prevYearForComparison)}
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                      >
-                        <span>Ir a campaña {prevYearForComparison}</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-medium">
-                        {costoPorHaVariation.diff > 0
-                          ? `$${formatDecimal(Math.abs(costoPorHaVariation.diff), 2)} USD/Ha más esta campaña`
-                          : costoPorHaVariation.diff < 0
-                            ? `$${formatDecimal(Math.abs(costoPorHaVariation.diff), 2)} USD/Ha menos esta campaña`
-                            : "Mismo costo/ha que la campaña anterior"}
-                      </span>
-                      {prevCampaignYear && (
-                        <span className="text-[10px] text-primary/70 font-normal">vs {prevCampaignYear}</span>
-                      )}
-                    </>
-                  )}
-                </div>
+            {/* Card 3: Kilos Cosechados por Ha */}
+            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm md:text-base font-semibold text-primary">
+                  Kilos Cosechados por Ha
+                </p>
+                <Wheat className="w-4 h-4 md:w-5 md:h-5 text-[#f2794a] shrink-0 stroke-[2.2]" />
               </div>
 
-              {/* Card 3: Kilos Cosechados por ha */}
-              <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-xs flex flex-col justify-between shadow-md h-full overflow-hidden">
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <Wheat className="w-3.5 h-3.5 md:w-5 md:h-5 text-[#f2794a] shrink-0 stroke-[2.2]" />
-                    <p className="text-xs md:text-lg font-semibold text-primary">
-                      Kilos Cosechados por ha
-                    </p>
-                  </div>
-                  <div className="flex items-baseline justify-between flex-wrap gap-2 mt-2">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
-                      {formatDecimal(kilosPorHectarea, 2)}
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                  {formatDecimal(kilosPorHectarea, 2)}
+                </span>
+                <span className="text-xs sm:text-sm font-medium text-[#8f827a] shrink-0">
+                  Kg/Ha
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs min-h-[22px]">
+                {totalAreaPlantada <= 0 ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin lotes registrados
                     </span>
-                    <span className="text-xs sm:text-sm font-medium text-[#8f827a]">
-                      Kg/Ha
+                    <Link
+                      to="/montes"
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Ir a montes</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </>
+                ) : totalKilos <= 0 ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin cosecha registrada
                     </span>
-                    {totalAreaPlantada > 0 && totalKilos > 0 && kilosPorHaVariation.percentage !== null && (
+                    <Link
+                      to="/produccion"
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Ir a producción</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </>
+                ) : !hasPrevProduction ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin datos en {prevYearForComparison}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentCampaign(prevYearForComparison)}
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Ir a {prevYearForComparison}</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex items-center flex-wrap gap-1.5">
+                    {kilosPorHaVariation.percentage !== null && (
                       <span
                         className={cn(
                           "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border",
@@ -1736,85 +1825,85 @@ const Costos = () => {
                         {formatDecimal(kilosPorHaVariation.percentage, 1)}%
                       </span>
                     )}
+                    <span className="font-medium text-primary/80">
+                      {kilosPorHaVariation.diff > 0
+                        ? `+${formatDecimal(Math.abs(kilosPorHaVariation.diff), 2)} kg/ha`
+                        : kilosPorHaVariation.diff < 0
+                          ? `-${formatDecimal(Math.abs(kilosPorHaVariation.diff), 2)} kg/ha`
+                          : "0,00 kg/ha"}
+                      {prevCampaignYear ? ` vs ${prevCampaignYear}` : ""}
+                    </span>
                   </div>
-                </div>
+                )}
+              </div>
+            </div>
 
-                {/* Footer valor absoluto */}
-                <div className="-mx-5 -mb-5 mt-4 px-5 py-3 bg-background border-t border-stone-200/60 text-xs text-primary flex items-center justify-between gap-2">
-                  {totalAreaPlantada <= 0 ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has registrado tus lotes aún
-                      </span>
-                      <Link
-                        to="/montes"
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                      >
-                        <span>Ir a montes</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </Link>
-                    </>
-                  ) : totalKilos <= 0 ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has registrado tu cosecha aún
-                      </span>
-                      <Link
-                        to="/produccion"
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                      >
-                        <span>Ir a producción</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </Link>
-                    </>
-                  ) : !hasPrevProduction ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has cargado datos en la campaña {prevYearForComparison}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setCurrentCampaign(prevYearForComparison)}
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                      >
-                        <span>Ir a campaña {prevYearForComparison}</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-medium">
-                        {kilosPorHaVariation.diff > 0
-                          ? `${formatDecimal(Math.abs(kilosPorHaVariation.diff), 2)} kg/ha más esta campaña`
-                          : kilosPorHaVariation.diff < 0
-                            ? `${formatDecimal(Math.abs(kilosPorHaVariation.diff), 2)} kg/ha menos esta campaña`
-                            : "Misma cosecha/ha que la campaña anterior"}
-                      </span>
-                      {prevCampaignYear && (
-                        <span className="text-[10px] text-primary/70 font-normal">vs {prevCampaignYear}</span>
-                      )}
-                    </>
-                  )}
-                </div>
+            {/* Card 4: Costo Total por Kilo */}
+            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm md:text-base font-semibold text-primary">
+                  Costo Total por Kilo
+                </p>
+                <Scale className="w-4 h-4 md:w-5 md:h-5 text-[#10b981] shrink-0 stroke-[2.2]" />
               </div>
 
-              {/* Card 4: Costo por Kilo */}
-              <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-xs flex flex-col justify-between shadow-md h-full overflow-hidden">
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <Scale className="w-3.5 h-3.5 md:w-5 md:h-5 text-[#10b981] shrink-0 stroke-[2.2]" />
-                    <p className="text-xs md:text-lg font-semibold text-primary">
-                      Costo Total por Kilo
-                    </p>
-                  </div>
-                  <div className="flex items-baseline justify-between flex-wrap gap-2 mt-2">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
-                      ${formatDecimal(costoPorKilo, 2)}
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                  ${formatDecimal(costoPorKilo, 2)}
+                </span>
+                <span className="text-xs sm:text-sm font-medium text-[#8f827a] shrink-0">
+                  USD/Kg
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs min-h-[22px]">
+                {totalKilos <= 0 ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin cosecha registrada
                     </span>
-                    <span className="text-xs sm:text-sm font-medium text-[#8f827a]">
-                      USD/Kg
+                    <Link
+                      to="/produccion"
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Ir a producción</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </>
+                ) : totalCostos <= 0 ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin costos registrados
                     </span>
-                    {totalKilos > 0 && totalCostos > 0 && costoPorKgVariation.percentage !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCosto(null);
+                        setSheetOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Agregar costo</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </>
+                ) : !hasPrevCostPerKg ? (
+                  <>
+                    <span className="font-medium text-[#8f827a]">
+                      Sin datos en {prevYearForComparison}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentCampaign(prevYearForComparison)}
+                      className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                    >
+                      <span>Ir a {prevYearForComparison}</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex items-center flex-wrap gap-1.5">
+                    {costoPorKgVariation.percentage !== null && (
                       <span
                         className={cn(
                           "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border",
@@ -1834,288 +1923,183 @@ const Costos = () => {
                         {formatDecimal(costoPorKgVariation.percentage, 1)}%
                       </span>
                     )}
+                    <span className="font-medium text-primary/80">
+                      {costoPorKgVariation.diff > 0
+                        ? `+$${formatDecimal(Math.abs(costoPorKgVariation.diff), 2)}`
+                        : costoPorKgVariation.diff < 0
+                          ? `-$${formatDecimal(Math.abs(costoPorKgVariation.diff), 2)}`
+                          : "$0,00"}
+                      {prevCampaignYear ? ` vs ${prevCampaignYear}` : ""}
+                    </span>
                   </div>
-                </div>
+                )}
+              </div>
+            </div>
+          </div>
 
-                {/* Footer valor absoluto */}
-                <div className="-mx-5 -mb-5 mt-4 px-5 py-3 bg-background border-t border-stone-200/60 text-xs text-primary flex items-center justify-between gap-2">
-                  {totalKilos <= 0 ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has registrado tu cosecha aun
+          {/* Fila Media: Distribución por Rubros (Barra segmentada + Mayor Costo) */}
+          <div className="bg-white rounded-2xl border border-stone-200/60 p-5 md:p-6 shadow-md">
+            <div className="flex flex-col lg:flex-row lg:items-center gap-6">
+              {/* Zona Izquierda: Título + Mayor Costo */}
+              <div className="lg:w-[270px] xl:w-[300px] shrink-0 space-y-1.5">
+                <h2 className="text-base md:text-lg font-bold text-primary">
+                  Distribución por Rubros
+                </h2>
+                {highestCostoPorHaRubro ? (
+                  <div className="text-xs sm:text-sm text-[#6b5e56] leading-relaxed">
+                    <p className="font-medium text-[#8f827a]">Mayor Costo:</p>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                      <span className="font-semibold text-primary">
+                        {highestCostoPorHaRubro.label}
                       </span>
+                      <span className="text-[#6b5e56]">
+                        (${formatDecimal(highestCostoPorHaRubro.costoPorHa, 2)}/Ha
+                        {prevCampaignObj && highestCostoPorHaRubro.varCostoPorHa.percentage !== null ? "," : ")"}
+                      </span>
+                      {prevCampaignObj && highestCostoPorHaRubro.varCostoPorHa.percentage !== null && (
+                        <>
+                          {renderVariationBadge(
+                            highestCostoPorHaRubro.varCostoPorHa.diff,
+                            highestCostoPorHaRubro.varCostoPorHa.percentage
+                          )}
+                          <span className="text-xs text-[#8f827a]">
+                            vs {prevCampaignYear})
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#8f827a]">
+                    <span>
+                      {totalAreaPlantada <= 0
+                        ? "No has registrado tus lotes aún"
+                        : "No has registrado costos aún"}
+                    </span>
+                    {totalAreaPlantada <= 0 ? (
                       <Link
-                        to="/produccion"
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                        to="/montes"
+                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors"
                       >
-                        <span>Ir a producción</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                        <span>Ir a montes</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
-                    </>
-                  ) : totalCostos <= 0 ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has registrado costos aún
-                      </span>
+                    ) : (
                       <button
                         type="button"
                         onClick={() => {
                           setEditingCosto(null);
                           setSheetOpen(true);
                         }}
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
+                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors cursor-pointer"
                       >
                         <span>Agregar costo</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </button>
-                    </>
-                  ) : !hasPrevCostPerKg ? (
-                    <>
-                      <span className="font-medium text-[#8f827a]">
-                        No has cargado datos en la campaña {prevYearForComparison}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setCurrentCampaign(prevYearForComparison)}
-                        className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                      >
-                        <span>Ir a campaña {prevYearForComparison}</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-medium">
-                        {costoPorKgVariation.diff > 0
-                          ? `$${formatDecimal(Math.abs(costoPorKgVariation.diff), 2)} USD/Kg más esta campaña`
-                          : costoPorKgVariation.diff < 0
-                            ? `$${formatDecimal(Math.abs(costoPorKgVariation.diff), 2)} USD/Kg menos esta campaña`
-                            : "Mismo costo/kg que la campaña anterior"}
-                      </span>
-                      {prevCampaignYear && (
-                        <span className="text-[10px] text-primary/70 font-normal">vs {prevCampaignYear}</span>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-
-            </div>
-
-            {/* Columna 3: Card de Grafico circular y Card Mayor Costo / ha */}
-            <div className="lg:col-span-1 flex flex-col gap-4">
-              {/* Card de Grafico circular */}
-              <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-xs flex flex-col justify-between shadow-md">
-                <h2 className="text-sm md:text-base font-bold text-primary mb-2">
-                  Rubros / Categorias
-                </h2>
-
-                <div className="relative flex items-center justify-center flex-1 min-h-[250px]">
-                  <ResponsiveContainer width="100%" height={250}>
-                    <PieChart>
-                      <Pie
-                        data={donutData}
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={80}
-                        outerRadius={100}
-                        paddingAngle={donutData.length > 1 ? 2.5 : 0}
-                        stroke="none"
-                      >
-                        {donutData.map((entry, index) => (
-                          <Cell key={`donut-cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        formatter={(val: any, name: any) => {
-                          if (totalCostos === 0) return ["$0 (0%)", name];
-                          const pct = ((Number(val) / totalCostos) * 100).toFixed(1);
-                          return [`${formatCurrency(Number(val))} (${pct}%)`, name];
-                        }}
-                        contentStyle={{
-                          backgroundColor: "#ffffff",
-                          borderRadius: "12px",
-                          border: "1px solid #ede8e1",
-                          fontSize: "12px",
-                          boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-
-                  {/* Texto en el hueco del donut: Valor del costo total operativo */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-2 text-center">
-                    <span className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight">
-                      {formatCurrency(totalCostos)}
-                    </span>
-                    <span className="text-[10px] font-bold tracking-widest text-[#8f827a] uppercase mt-0.5">
-                      Costo Total <br /> Operativo
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card de Mayor Costo / ha */}
-              <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-xs flex flex-col justify-between shadow-md overflow-hidden flex-1">
-                {highestCostoPorHaRubro ? (
-                  <>
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          {(() => {
-                            const IconComponent = highestCostoPorHaRubro.icon;
-                            return (
-                              <IconComponent
-                                className="w-4 h-4 shrink-0 stroke-[2.2]"
-                                style={{ color: highestCostoPorHaRubro.color }}
-                              />
-                            );
-                          })()}
-                          <p className="text-xs md:text-sm font-semibold text-primary truncate">
-                            Mayor Costo / Ha
-                          </p>
-                        </div>
-                        <span
-                          className="px-2 py-0.5 text-[11px] font-semibold rounded-full border shrink-0 truncate max-w-[130px]"
-                          style={{
-                            backgroundColor: `${highestCostoPorHaRubro.color}15`,
-                            color: highestCostoPorHaRubro.color,
-                            borderColor: `${highestCostoPorHaRubro.color}35`,
-                          }}
-                        >
-                          {highestCostoPorHaRubro.label}
-                        </span>
-                      </div>
-
-                      <div className="flex items-baseline justify-between flex-wrap gap-2 mt-2">
-                        <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
-                          ${formatDecimal(highestCostoPorHaRubro.costoPorHa, 2)}
-                        </span>
-                        <span className="text-xs sm:text-sm font-medium text-[#8f827a]">
-                          USD/Ha
-                        </span>
-                        {renderVariationBadge(
-                          highestCostoPorHaRubro.varCostoPorHa.diff,
-                          highestCostoPorHaRubro.varCostoPorHa.percentage
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Footer valor absoluto */}
-                    <div className="-mx-5 -mb-5 mt-4 px-5 py-3 bg-background border-t border-stone-200/60 text-xs text-primary flex items-center justify-between gap-2">
-                      {totalAreaPlantada <= 0 ? (
-                        <>
-                          <span className="font-medium text-[#8f827a]">
-                            No has registrado tus lotes aún
-                          </span>
-                          <Link
-                            to="/montes"
-                            className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
-                          >
-                            <span>Ir a montes</span>
-                            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                          </Link>
-                        </>
-                      ) : (
-                        <>
-                          <span className="font-medium truncate">
-                            {!prevCampaignYear
-                              ? "Sin campaña anterior"
-                              : highestCostoPorHaRubro.varCostoPorHa.percentage === null
-                                ? "Sin costo previo en este rubro"
-                                : highestCostoPorHaRubro.varCostoPorHa.diff > 0
-                                  ? `$${formatDecimal(Math.abs(highestCostoPorHaRubro.varCostoPorHa.diff), 2)} USD/Ha más`
-                                  : highestCostoPorHaRubro.varCostoPorHa.diff < 0
-                                    ? `$${formatDecimal(Math.abs(highestCostoPorHaRubro.varCostoPorHa.diff), 2)} USD/Ha menos`
-                                    : "Mismo costo/ha que el año anterior"}
-                          </span>
-                          {prevCampaignYear && (
-                            <span className="text-[10px] text-primary/70 font-normal shrink-0">
-                              vs {prevCampaignYear}
-                            </span>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex flex-col justify-between h-full py-1">
-                    <div className="flex items-center gap-1.5">
-                      <TrendingUp className="w-4 h-4 text-stone-400" />
-                      <p className="text-xs md:text-sm font-semibold text-primary">
-                        Mayor Costo / Ha
-                      </p>
-                    </div>
-                    <div className="my-3 text-center">
-                      <p className="text-xs text-[#8f827a]">
-                        {totalAreaPlantada <= 0
-                          ? "No has registrado tus lotes aún"
-                          : "No has registrado costos aún"}
-                      </p>
-                    </div>
-                    <div className="-mx-5 -mb-5 px-5 py-3 bg-background border-t border-stone-200/60 text-xs flex justify-end">
-                      {totalAreaPlantada <= 0 ? (
-                        <Link
-                          to="/montes"
-                          className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors cursor-pointer"
-                        >
-                          <span>Ir a montes</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingCosto(null);
-                            setSheetOpen(true);
-                          }}
-                          className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors cursor-pointer"
-                        >
-                          <span>Agregar costo</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
+                    )}
                   </div>
                 )}
               </div>
-            </div>
 
-            {/* Columna 4: Barras de % */}
-            <div className="lg:col-span-1 bg-white rounded-2xl border border-stone-200/60 p-6 shadow-xs flex flex-col justify-between shadow-md">
-              <h2 className="text-sm md:text-base font-bold text-primary mb-4">
-                Ranking de Costos por rubro
-              </h2>
-              <div className="space-y-3.5 flex-1">
-                {breakdownList.map((item) => (
-                  <div key={item.key} className="space-y-1">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="font-medium text-[#2b2623]">{item.label}</span>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-[#8f827a]">
-                          {formatCurrency(item.amount)}
-                        </span>
-                        <span className="font-semibold text-[#2b2623] min-w-[38px] text-right">
-                          {item.percentage.toFixed(1)}%
+              {/* Zona Derecha: Barra horizontal segmentada + Leyenda */}
+              <div className="flex-1 min-w-0 space-y-3">
+                {activeBreakdownList.length > 0 ? (
+                  <div className="w-full h-10 rounded-xl overflow-hidden flex gap-0.5 bg-stone-100">
+                    {activeBreakdownList.map((item) => (
+                      <div
+                        key={item.key}
+                        className="h-full transition-all duration-300 first:rounded-l-xl last:rounded-r-xl hover:opacity-90"
+                        style={{
+                          width: `${item.percentage}%`,
+                          backgroundColor: item.color,
+                        }}
+                        title={`${item.label}: ${formatCurrency(item.amount)} USD (${formatDecimal(item.percentage, 1)}%)`}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="w-full h-10 rounded-xl bg-stone-100 flex items-center justify-center text-xs text-[#8f827a]">
+                    Sin costos registrados para distribuir en la campaña {currentCampaign}
+                  </div>
+                )}
+
+                {activeBreakdownList.length > 0 && (() => {
+                  const clampedVisibleCount = Math.min(visibleLegendCount, activeBreakdownList.length);
+                  const hasHiddenRubros = clampedVisibleCount < activeBreakdownList.length;
+                  const displayedLegendItems = showAllRubrosDistribution
+                    ? activeBreakdownList
+                    : activeBreakdownList.slice(0, clampedVisibleCount);
+
+                  return (
+                    <div ref={legendContainerRef} className="relative w-full overflow-hidden">
+                      {/* Fila oculta para medir el ancho real de todas las etiquetas */}
+                      <div
+                        ref={legendMeasureRef}
+                        aria-hidden="true"
+                        className="invisible absolute top-0 left-0 pointer-events-none flex items-center gap-x-4 whitespace-nowrap text-xs"
+                      >
+                        {activeBreakdownList.map((item) => (
+                          <div
+                            key={`measure-${item.key}`}
+                            data-legend-item
+                            className="inline-flex items-center gap-1.5 whitespace-nowrap"
+                          >
+                            <span className="w-2.5 h-2.5 rounded-full shrink-0" />
+                            <span className="font-medium">
+                              {item.label}{" "}
+                              <span className="font-normal">
+                                ({formatDecimal(item.percentage, 1)}%)
+                              </span>
+                            </span>
+                          </div>
+                        ))}
+                        <span data-legend-more className="text-xs font-semibold underline whitespace-nowrap">
+                          +{activeBreakdownList.length} más
                         </span>
                       </div>
-                    </div>
-                    <div className="w-full bg-[#f6f2ec] rounded-full h-2 overflow-hidden">
+
+                      {/* Leyenda visible adaptada al ancho */}
                       <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{
-                          width: `${Math.max(item.percentage, 0)}%`,
-                          backgroundColor: item.percentage > 0 ? item.color : "#d6d0c7",
-                        }}
-                      />
+                        className={cn(
+                          "flex items-center gap-x-4 gap-y-1.5 text-xs text-[#4a3e39]",
+                          showAllRubrosDistribution ? "flex-wrap" : "flex-nowrap"
+                        )}
+                      >
+                        {displayedLegendItems.map((item) => (
+                          <div
+                            key={item.key}
+                            className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                            title={`${item.label}: ${formatCurrency(item.amount)} USD`}
+                          >
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: item.color }}
+                            />
+                            <span className="font-medium">
+                              {item.label}{" "}
+                              <span className="text-[#8f827a] font-normal">
+                                ({formatDecimal(item.percentage, 1)}%)
+                              </span>
+                            </span>
+                          </div>
+                        ))}
+                        {hasHiddenRubros && (
+                          <button
+                            type="button"
+                            onClick={() => setShowAllRubrosDistribution((prev) => !prev)}
+                            className="text-xs font-semibold underline text-primary hover:text-accent transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            {showAllRubrosDistribution
+                              ? "Ver menos"
+                              : `+${activeBreakdownList.length - clampedVisibleCount} más`}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })()}
               </div>
             </div>
-
           </div>
 
           {/* Fila Inferior: Detalle de Costos y Detalle de Insumos (cada una en su propia fila completa) */}
@@ -2610,7 +2594,7 @@ const Costos = () => {
                   )}
                   <Tooltip
                     formatter={(value: any, name: any) => {
-                      if (name === "Costo Total") {
+                      if (name !== historicalLineLabel) {
                         return [formatCurrency(Number(value)), name];
                       }
                       return [`$${Number(value).toFixed(2)} USD/Kg`, name];
@@ -2627,8 +2611,8 @@ const Costos = () => {
                   <Bar
                     yAxisId="left"
                     dataKey="costTotal"
-                    name="Costo Total"
-                    fill="#54443e"
+                    name={historicalBarLabel}
+                    fill={historicalBarColor}
                     radius={[4, 4, 0, 0]}
                     maxBarSize={44}
                   />
@@ -2637,7 +2621,7 @@ const Costos = () => {
                       yAxisId="right"
                       type="monotone"
                       dataKey="costoKilo"
-                      name="Costo por Kilo"
+                      name={historicalLineLabel}
                       stroke="#e07340"
                       strokeWidth={2.5}
                       dot={{ r: 4, fill: "#e07340", stroke: "#ffffff", strokeWidth: 1.5 }}
@@ -2651,8 +2635,11 @@ const Costos = () => {
             {/* Leyenda personalizada al pie del gráfico (como Screenshot 2) */}
             <div className="flex items-center justify-center gap-6 mt-4 pt-2 text-xs font-medium text-stone-600">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-[#54443e] rounded-xs inline-block"></span>
-                <span>Costo Total</span>
+                <span
+                  className="w-3 h-3 rounded-xs inline-block"
+                  style={{ backgroundColor: historicalBarColor }}
+                ></span>
+                <span>{historicalBarLabel}</span>
               </div>
               {mostrarCostoKg && (
                 <div className="flex items-center gap-2">
@@ -2661,7 +2648,7 @@ const Costos = () => {
                     <span className="w-4 h-0.5 bg-[#e07340] inline-block -ml-0.5"></span>
                     <span className="w-2.5 h-2.5 rounded-full bg-[#e07340] inline-block -ml-0.5 border-2 border-white shadow-2xs"></span>
                   </span>
-                  <span>Costo por Kilo</span>
+                  <span>{historicalLineLabel}</span>
                 </div>
               )}
             </div>

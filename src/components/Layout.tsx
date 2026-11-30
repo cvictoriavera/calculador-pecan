@@ -3,43 +3,20 @@ import { AppSidebar } from "@/components/AppSidebar";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { User, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useApp } from "@/contexts/AppContext";
 import { useUiStore } from "@/stores";
 import { useIsLargeScreen } from "@/hooks/use-mobile";
-import { useLocation } from "react-router-dom";
 
 interface LayoutProps {
   children: ReactNode;
 }
 
 export function Layout({ children }: LayoutProps) {
-  const { projects, campaigns, currentCampaign, setCurrentCampaign, currentProjectId, montes, isTrialMode, logout } = useApp();
+  const { projects, campaigns, currentCampaign, setCurrentCampaign, currentProjectId, montes, isTrialMode } = useApp();
   const { setCurrentCampaign: setStoreCurrentCampaign, setActiveCampaign } = useUiStore();
-  const navigate = useNavigate();
   const location = useLocation();
   const isGlobalPage = ['/projects', '/resumen-ejecutivo', '/indicadores'].includes(location.pathname);
-
-  const handleLogout = () => {
-    logout();
-
-    const settings = (window as any).pecanSettings || (window as any).wpApiSettings || {};
-    const apiRoot = typeof settings.root === 'string' ? settings.root : '';
-    const homeBase = apiRoot.includes('/wp-json')
-      ? apiRoot.split('/wp-json')[0].replace(/\/$/, '')
-      : window.location.origin;
-    const redirectTo = `${homeBase}/acceder/`;
-    const fallbackLogoutUrl = `${homeBase}/wp-login.php?action=logout&redirect_to=${encodeURIComponent(redirectTo)}`;
-    const rawLogoutUrl = settings.logoutUrl || fallbackLogoutUrl;
-    const logoutUrl = typeof rawLogoutUrl === 'string'
-      ? rawLogoutUrl.replace(/&amp;/g, '&')
-      : fallbackLogoutUrl;
-
-    window.location.replace(logoutUrl);
-  };
 
   // 1. Detectamos si es pantalla gigante (> 1400px)
   const isLargeScreen = useIsLargeScreen();
@@ -141,22 +118,6 @@ export function Layout({ children }: LayoutProps) {
                   <p className="font-semibold text-foreground m-0">{totalArea.toFixed(1)} ha</p>
                 </div>
               )}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="rounded-full bg-cream">
-                    <User className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                   <DropdownMenuItem onClick={() => navigate('/projects')}>
-                     <ArrowLeft className="h-4 w-4 mr-2" />
-                     Volver a proyectos
-                   </DropdownMenuItem>
-                   <DropdownMenuSeparator />
-                   <DropdownMenuItem onClick={() => navigate('/config')}>Configuración</DropdownMenuItem>
-                   <DropdownMenuItem onClick={handleLogout}>Cerrar Sesión</DropdownMenuItem>
-                 </DropdownMenuContent>
-              </DropdownMenu>
             </div>
           </header>
           

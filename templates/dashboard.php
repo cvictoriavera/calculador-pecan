@@ -90,6 +90,7 @@ $pecan_settings = array(
     'logoutUrl' => wp_logout_url(home_url('/acceder/')),
     'isAdmin' => $is_admin,
     'userRoles' => (array) ($current_wp_user->roles ?? []),
+    'userName' => !empty($current_wp_user->display_name) ? $current_wp_user->display_name : ($current_wp_user->user_login ?? ''),
 );
 
 // Salida minimalista sin header/footer de WordPress
