@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Plus, TrendingUp, Package, DollarSign, Edit, Trash2, Loader2 } from "lucide-react";
 import { InfoCard } from "@/components/InfoCard";
+import { CampaignNavigator } from "@/components/CampaignNavigator";
 import { useApp } from "@/contexts/AppContext";
 import { RegistrarProduccionForm } from "@/components/produccion/forms/RegistrarProduccionForm";
 import { EditarProduccionForm } from "@/components/produccion/forms/EditarProduccionForm";
@@ -324,12 +325,12 @@ const Produccion = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl mb-2">Producción</h1>
-          <p className="text-muted-foreground">
-            Registro y análisis de cosecha - Campaña {currentCampaign}
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">
+            Producción
+          </h1>
+          <CampaignNavigator />
         </div>
 
         {isLoadingData ? (
@@ -451,10 +452,10 @@ const Produccion = () => {
         ) : (
           <Button
             onClick={() => setWizardOpen(true)}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-medium gap-2 shadow-xs"
             disabled={isLoadingData}
           >
-            <Plus className="h-5 w-5" />
+            <Plus className="h-4 w-4 stroke-[2.5]" />
             Registrar Cosecha
           </Button>
         )}
@@ -472,68 +473,77 @@ const Produccion = () => {
         renderKpiSkeleton()
       ) : hasProduction ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Card className="border-border/50 shadow-md">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+          <Card className="p-5 flex flex-col justify-between gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm md:text-base font-semibold text-primary">
                 Producción Total
-              </CardTitle>
-              <Package className="h-5 w-5 text-accent" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">
-                {totalProduccion.toLocaleString()} Kg
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">Campaña {currentCampaign}</p>
-            </CardContent>
+              </p>
+              <Package className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
+                {totalProduccion.toLocaleString("es-AR")}
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">
+                Kg
+              </span>
+            </div>
+            <p className="text-xs font-medium text-muted-foreground">Campaña {currentCampaign}</p>
           </Card>
 
-          <Card className="border-border/50 shadow-md">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+          <Card className="p-5 flex flex-col justify-between gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm md:text-base font-semibold text-primary">
                 Precio de Venta
-              </CardTitle>
-              <TrendingUp className="h-5 w-5 text-accent" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">
-                {formatCurrency(precioPromedio, true)}/Kg
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">USD por kilogramo</p>
-            </CardContent>
+              </p>
+              <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
+                {formatCurrency(precioPromedio, true)}
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">
+                USD/Kg
+              </span>
+            </div>
+            <p className="text-xs font-medium text-muted-foreground">USD por kilogramo</p>
           </Card>
 
-          <Card className="border-border/50 shadow-md">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+          <Card className="p-5 flex flex-col justify-between gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm md:text-base font-semibold text-primary">
                 Facturación Real
-              </CardTitle>
-              <DollarSign className="h-5 w-5 text-accent" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-accent">
+              </p>
+              <DollarSign className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
                 {formatCurrency(totalFacturacion, true)}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">Ingresos brutos</p>
-            </CardContent>
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">
+                USD
+              </span>
+            </div>
+            <p className="text-xs font-medium text-muted-foreground">Ingresos brutos</p>
           </Card>
         </div>
       ) : (
         /* Empty State */
-        <Card className="border-border/50 shadow-md border-dashed">
+        <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Package className="h-16 w-16 text-muted-foreground mb-4" />
-            <h3 className="text-xl text-foreground mb-2">
+            <h3 className="text-lg font-bold text-primary mb-2">
               Sin registro de producción
             </h3>
-            <p className="text-muted-foreground mb-6 text-center max-w-md">
+            <p className="text-xs sm:text-sm text-muted-foreground mb-6 text-center max-w-md">
               Aún no has registrado la cosecha para la campaña {currentCampaign}.
               Usa el asistente de cierre para cargar los datos de producción.
             </p>
             <Button
               onClick={() => setWizardOpen(true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-medium gap-2 shadow-xs"
             >
-              <Plus className="h-5 w-5" />
+              <Plus className="h-4 w-4 stroke-[2.5]" />
               Registrar Cosecha
             </Button>
           </CardContent>
@@ -542,9 +552,9 @@ const Produccion = () => {
 
       {/* Combo Chart */}
       {campaigns.length > 0 && (
-        <Card className="border-border/50 shadow-md">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-foreground">Evolución de Producción y Facturación</CardTitle>
+            <CardTitle>Evolución de Producción y Facturación</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoadingData ? (
@@ -554,24 +564,28 @@ const Produccion = () => {
             ) : (
               <ResponsiveContainer width="100%" height={350}>
                 <ComposedChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} />
+                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
                   <YAxis
                     yAxisId="left"
                     stroke="hsl(var(--muted-foreground))"
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                     tickFormatter={(value) => `${(value / 1000).toFixed(0)}t`}
                   />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
                     stroke="hsl(var(--muted-foreground))"
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                     tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
+                      backgroundColor: "hsl(var(--popover))",
+                      color: "hsl(var(--popover-foreground))",
                       border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
+                      borderRadius: "12px",
+                      fontSize: "12px",
                     }}
                     formatter={(value, name) => {
                       const numVal = Number(value ?? 0);
@@ -588,17 +602,17 @@ const Produccion = () => {
                   <Bar
                     yAxisId="left"
                     dataKey="produccion"
-                    fill="hsl(var(--accent))"
-                    radius={[8, 8, 0, 0]}
+                    fill="#a37764"
+                    radius={[6, 6, 0, 0]}
                     name="Producción (Kg)"
                   />
                   <Line
                     yAxisId="right"
                     type="monotone"
                     dataKey="facturacion"
-                    stroke="hsl(var(--primary))"
-                    strokeWidth={3}
-                    dot={{ fill: "hsl(var(--primary))", strokeWidth: 2 }}
+                    stroke="#c49a6c"
+                    strokeWidth={2.5}
+                    dot={{ fill: "#c49a6c", strokeWidth: 2 }}
                     name="Facturación (USD)"
                   />
                 </ComposedChart>

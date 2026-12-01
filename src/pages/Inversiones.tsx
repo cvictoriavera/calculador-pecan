@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 // aunque aquí usamos div nativo para el sticky.
 import { Plus, DollarSign, Pencil, Trash2 } from "lucide-react";
 import { InfoCard } from "@/components/InfoCard";
+import { CampaignNavigator } from "@/components/CampaignNavigator";
 import { Badge } from "@/components/ui/badge";
 import { ResponsiveContainer, Legend, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 import {
@@ -34,11 +35,11 @@ const categoriaLabels: Record<string, string> = {
 };
 
 const categoriaColors: Record<string, string> = {
-  tierra: "#60225f",
-  mejoras: "#d3203e",
-  implantacion: "#16af92",
-  riego: "#70cddc",
-  maquinaria: "#193f70",
+  tierra: "#6b4c42",
+  mejoras: "#a37764",
+  implantacion: "#c49a6c",
+  riego: "#8a655a",
+  maquinaria: "#c39e88",
 };
 
 const CustomTooltip = ({ active, payload, label }: any) => {
@@ -48,10 +49,12 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
     return (
       <div style={{
-        backgroundColor: "hsl(var(--card))",
+        backgroundColor: "hsl(var(--popover))",
+        color: "hsl(var(--popover-foreground))",
         border: "1px solid hsl(var(--border))",
-        borderRadius: "8px",
-        padding: "10px"
+        borderRadius: "12px",
+        padding: "10px",
+        fontSize: "12px",
       }}>
         <p style={{ margin: 0, fontWeight: 'bold' }}>{`Año: ${label}`}</p>
         {filteredPayload.map((item: any, index: number) => (
@@ -241,13 +244,15 @@ const Inversiones = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl mb-2">Inversiones</h1>
-          <p className="text-muted-foreground">Registro de inversiones de capital - Campaña {currentCampaign}</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">
+            Inversiones
+          </h1>
+          <CampaignNavigator />
         </div>
-        <Button onClick={handleOpenSheet} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
-          <Plus className="h-5 w-5" />
+        <Button onClick={handleOpenSheet} className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-medium gap-2 shadow-xs">
+          <Plus className="h-4 w-4 stroke-[2.5]" />
           Nueva Inversión
         </Button>
       </div>
@@ -260,35 +265,35 @@ const Inversiones = () => {
       </InfoCard>
 
       {/* Summary Card */}
-      <Card className="border-border/50 shadow-md bg-white from-card to-secondary/30">
-        <CardHeader>
-          <CardTitle className="text-foreground">Resumen de Inversiones {currentCampaign}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center gap-4">
-            <div className="p-3 rounded-full bg-primary/10">
-              <DollarSign className="h-8 w-8 text-primary" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Total Invertido</p>
-              <p className="text-4xl font-bold text-foreground">{formatCurrency(totalInversiones, true)}</p>
-            </div>
-          </div>
-        </CardContent>
+      <Card className="p-5 flex flex-col justify-between gap-2.5 max-w-md">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm md:text-base font-semibold text-primary">
+            Total Invertido · Campaña {currentCampaign}
+          </p>
+          <DollarSign className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
+        </div>
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
+            {formatCurrency(totalInversiones, true)}
+          </span>
+          <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">
+            USD
+          </span>
+        </div>
       </Card>
 
       {/* --- GRÁFICO (RESTAURADO PARA EVITAR ERRORES DE BUILD) --- */}
-      <Card className="border-border/50 shadow-md">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-foreground">Evolución de Inversiones por Categoría</CardTitle>
+          <CardTitle>Evolución de Inversiones por Categoría</CardTitle>
         </CardHeader>
         <CardContent>
           {chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={400}>
               <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="year" />
-                <YAxis />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} />
+                <XAxis dataKey="year" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} stroke="hsl(var(--border))" />
+                <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} stroke="hsl(var(--border))" />
                 <Tooltip content={CustomTooltip} />
                 <Legend />
                 {Object.keys(categoriaLabels).map((category) => (
@@ -311,9 +316,9 @@ const Inversiones = () => {
       </Card>
 
       {/* --- TABLA EVOLUCIÓN DE INVERSIONES (CORREGIDA CON SCROLL Y STICKY) --- */}
-      <Card className="border-border/50 shadow-md">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-foreground">Tabla de Evolución de Inversiones</CardTitle>
+          <CardTitle>Tabla de Evolución de Inversiones</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1">
           <div className="relative w-full max-w-full overflow-x-auto border-none pb-1">
@@ -332,7 +337,7 @@ const Inversiones = () => {
                         key={year}
                         className={cn(
                           "text-center p-3 font-semibold relative min-w-[100px]",
-                          isHistorical && "bg-slate-50/50",
+                          isHistorical && "bg-slate-50/50 dark:bg-muted/30",
                           isCurrentYear && "border-r-2 border-yellow-500"
                         )}
                       >
@@ -371,7 +376,7 @@ const Inversiones = () => {
                           className={cn(
                             "text-center p-3",
                             amount === 0 ? "text-muted-foreground/30" : "font-semibold text-foreground",
-                            isHistorical && "bg-slate-50/20"
+                            isHistorical && "bg-slate-50/20 dark:bg-muted/20"
                           )}
                         >
                           ${amount.toLocaleString()}
@@ -398,7 +403,7 @@ const Inversiones = () => {
                         key={year}
                         className={cn(
                           "text-center p-3 font-bold text-foreground",
-                          isHistorical && "bg-slate-50/20"
+                          isHistorical && "bg-slate-50/20 dark:bg-muted/20"
                         )}
                       >
                         ${total.toLocaleString()}
@@ -414,9 +419,9 @@ const Inversiones = () => {
 
       {/* Investments Table (List) */}
       {inversionesFiltered.length > 0 ? (
-        <Card className="border-border/50 shadow-md">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-foreground">Registro de Inversiones</CardTitle>
+            <CardTitle>Registro de Inversiones</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">

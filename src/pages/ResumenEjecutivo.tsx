@@ -20,13 +20,13 @@ import {
 } from "recharts";
 
 const COST_DISTRIBUTION = [
-  { name: "Mano de Obra", value: 87704, percentage: "37.2%", color: "#b45309" },
-  { name: "Insumos", value: 43912, percentage: "18.6%", color: "#0284c7" },
-  { name: "Administración", value: 39431, percentage: "16.7%", color: "#ec4899" },
-  { name: "Cosecha", value: 24760, percentage: "10.5%", color: "#10b981" },
-  { name: "Energía", value: 20428, percentage: "8.7%", color: "#6366f1" },
-  { name: "Combustible", value: 12954, percentage: "5.5%", color: "#eab308" },
-  { name: "Mantenimiento", value: 6544, percentage: "2.8%", color: "#64748b" },
+  { name: "Mano de Obra", value: 87704, percentage: "37.2%", color: "#a37764" },
+  { name: "Insumos", value: 43912, percentage: "18.6%", color: "#baab92" },
+  { name: "Administración", value: 39431, percentage: "16.7%", color: "#a28777" },
+  { name: "Cosecha", value: 24760, percentage: "10.5%", color: "#6b4c42" },
+  { name: "Energía", value: 20428, percentage: "8.7%", color: "#c49a6c" },
+  { name: "Combustible", value: 12954, percentage: "5.5%", color: "#c39e88" },
+  { name: "Mantenimiento", value: 6544, percentage: "2.8%", color: "#8a655a" },
 ];
 
 const PROVINCE_DISTRIBUTION = [
@@ -39,26 +39,26 @@ export default function ResumenEjecutivo() {
   const navigate = useNavigate();
 
   return (
-    <div className="p-4 md:p-6 space-y-6 max-w-full">
+    <div className="space-y-6 max-w-full">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground m-0">
+            <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">
               Resumen Ejecutivo
             </h1>
-            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 font-semibold px-2.5 py-0.5">
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 font-semibold px-2.5 py-0.5 rounded-full">
               Panel Estadístico
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
             Visión global consolidada del clúster de productores de pecán, rendimientos y costos.
           </p>
         </div>
 
         <Button
           onClick={() => navigate("/indicadores")}
-          className="gap-2 bg-primary text-primary-foreground font-semibold shadow-xs hover:bg-primary/90"
+          className="gap-2 bg-primary text-primary-foreground rounded-xl font-medium shadow-xs hover:bg-primary/90"
         >
           <Table2 className="w-4 h-4" />
           <span>Ver Tablas de Indicadores</span>
@@ -67,78 +67,82 @@ export default function ResumenEjecutivo() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border shadow-xs hover:border-primary/40 transition-colors">
-          <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-            <span className="text-xs font-medium text-muted-foreground">Superficie Total Monitoreada</span>
-            <Trees className="w-4 h-4 text-emerald-600" />
-          </CardHeader>
-          <CardContent className="p-4 pt-1">
-            <div className="text-2xl font-bold text-foreground">68.9 Has</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Distribuido en <span className="font-semibold text-foreground">5 fincas</span> (Córdoba, BsAs, Tucumán)
-            </p>
-          </CardContent>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <Card className="p-5 flex flex-col justify-between gap-2.5 hover:border-primary/40 transition-colors">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm md:text-base font-semibold text-primary">Superficie Monitoreada</p>
+            <Trees className="w-4 h-4 md:w-5 md:h-5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.2]" />
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">68,9</span>
+            <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">Has</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Distribuido en <span className="font-semibold text-foreground">5 fincas</span> (Córdoba, BsAs, Tucumán)
+          </p>
         </Card>
 
-        <Card className="border shadow-xs hover:border-primary/40 transition-colors">
-          <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-            <span className="text-xs font-medium text-muted-foreground">Volumen de Cosecha Total</span>
-            <Scale className="w-4 h-4 text-amber-600" />
-          </CardHeader>
-          <CardContent className="p-4 pt-1">
-            <div className="text-2xl font-bold text-foreground">44,380 Kg</div>
-            <p className="text-xs text-emerald-600 font-medium mt-1">
-              Rendimiento promedio: 644 kg/ha
-            </p>
-          </CardContent>
+        <Card className="p-5 flex flex-col justify-between gap-2.5 hover:border-primary/40 transition-colors">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm md:text-base font-semibold text-primary">Volumen de Cosecha</p>
+            <Scale className="w-4 h-4 md:w-5 md:h-5 text-amber-600 shrink-0 stroke-[2.2]" />
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">44.380</span>
+            <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">Kg</span>
+          </div>
+          <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+            Rendimiento promedio: 644 kg/ha
+          </p>
         </Card>
 
-        <Card className="border shadow-xs hover:border-primary/40 transition-colors">
-          <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-            <span className="text-xs font-medium text-muted-foreground">Costo Total Operativo</span>
-            <DollarSign className="w-4 h-4 text-rose-600" />
-          </CardHeader>
-          <CardContent className="p-4 pt-1">
-            <div className="text-2xl font-bold text-foreground">$ 235,733 USD</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Promedio: <span className="font-semibold text-foreground">$ 3,421 / Ha</span>
-            </p>
-          </CardContent>
+        <Card className="p-5 flex flex-col justify-between gap-2.5 hover:border-primary/40 transition-colors">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm md:text-base font-semibold text-primary">Costo Total Operativo</p>
+            <DollarSign className="w-4 h-4 md:w-5 md:h-5 text-[#e08a28] shrink-0 stroke-[2.2]" />
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">$235.733</span>
+            <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">USD</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Promedio: <span className="font-semibold text-foreground">$3.421 / Ha</span>
+          </p>
         </Card>
 
-        <Card className="border shadow-xs hover:border-primary/40 transition-colors">
-          <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-            <span className="text-xs font-medium text-muted-foreground">Costo Unitario por Kilo</span>
-            <TrendingUp className="w-4 h-4 text-sky-600" />
-          </CardHeader>
-          <CardContent className="p-4 pt-1">
-            <div className="text-2xl font-bold text-foreground">$ 5.31 USD/Kg</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Rango: <span className="font-semibold text-foreground">$ 4.16 - $ 10.47</span> / Kg
-            </p>
-          </CardContent>
+        <Card className="p-5 flex flex-col justify-between gap-2.5 hover:border-primary/40 transition-colors">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm md:text-base font-semibold text-primary">Costo Unitario por Kilo</p>
+            <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-sky-600 shrink-0 stroke-[2.2]" />
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">$5,31</span>
+            <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">USD/Kg</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Rango: <span className="font-semibold text-foreground">$4,16 - $10,47</span> / Kg
+          </p>
         </Card>
       </div>
 
       {/* Middle Row: Cost Distribution and Regional Analysis */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Cost Distribution Chart */}
-        <Card className="border shadow-xs lg:col-span-2">
-          <CardHeader className="p-4 border-b">
+        <Card className="lg:col-span-2">
+          <CardHeader className="p-5 border-b border-border/60">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base font-semibold text-foreground">
+                <CardTitle>
                   Estructura Porcentual de Costos
                 </CardTitle>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Distribución total del gasto acumulado ($235,733 USD)
+                  Distribución total del gasto acumulado ($235.733 USD)
                 </p>
               </div>
               <PieChartIcon className="w-4 h-4 text-muted-foreground" />
             </div>
           </CardHeader>
-          <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 items-center gap-4">
+          <CardContent className="p-5 grid grid-cols-1 md:grid-cols-2 items-center gap-4">
             <div className="h-[240px] w-full flex items-center justify-center">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -151,12 +155,20 @@ export default function ResumenEjecutivo() {
                     outerRadius={85}
                     innerRadius={50}
                     paddingAngle={3}
+                    stroke="none"
                   >
                     {COST_DISTRIBUTION.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip 
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "hsl(var(--popover))",
+                      color: "hsl(var(--popover-foreground))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "12px",
+                      fontSize: "12px",
+                    }}
                     formatter={(val) => [`$ ${Number(val ?? 0).toLocaleString()} USD`, "Costo"]}
                   />
                 </PieChart>
@@ -181,18 +193,18 @@ export default function ResumenEjecutivo() {
         </Card>
 
         {/* Regional Analysis */}
-        <Card className="border shadow-xs">
-          <CardHeader className="p-4 border-b">
-            <CardTitle className="text-base font-semibold text-foreground">
+        <Card>
+          <CardHeader className="p-5 border-b border-border/60">
+            <CardTitle>
               Distribución por Provincia
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-0.5">
               Superficie y producción por provincia
             </p>
           </CardHeader>
-          <CardContent className="p-4 space-y-4">
+          <CardContent className="p-5 space-y-4">
             {PROVINCE_DISTRIBUTION.map((prov) => (
-              <div key={prov.name} className="p-3 rounded-lg bg-muted/40 border border-border/60 space-y-2">
+              <div key={prov.name} className="p-3 rounded-xl bg-muted/40 border border-border/60 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-sm text-foreground">{prov.name}</span>
                   <Badge variant="secondary" className="text-xs font-normal">
@@ -206,7 +218,7 @@ export default function ResumenEjecutivo() {
                   </div>
                   <div>
                     <span className="text-muted-foreground block text-[11px]">Producción:</span>
-                    <span className="font-bold text-emerald-600">{prov.produccion.toLocaleString()} Kg</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">{prov.produccion.toLocaleString()} Kg</span>
                   </div>
                 </div>
               </div>
@@ -216,7 +228,7 @@ export default function ResumenEjecutivo() {
               <Button
                 variant="outline"
                 onClick={() => navigate("/indicadores")}
-                className="w-full text-xs gap-2"
+                className="w-full text-xs gap-2 rounded-xl"
               >
                 <span>Explorar Indicadores Detallados</span>
                 <ArrowRight className="w-3.5 h-3.5" />

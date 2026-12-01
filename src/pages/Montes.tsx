@@ -72,15 +72,15 @@ const Montes = () => {
   };
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl mb-2">Mis Montes</h1>
-          <p className="text-muted-foreground">Gestión de lotes de producción</p>
+          <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">Mis Montes</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">Gestión de lotes de producción</p>
         </div>
         <div className="flex items-center gap-2">
           <AddMonteDialog disabled={isDisabled} />
           {isTrialMode() && (
-            <span className="text-sm text-muted-foreground">
+            <span className="text-xs sm:text-sm text-muted-foreground">
               ({currentMontes}/{maxMontes})
             </span>
           )}
@@ -98,35 +98,34 @@ const Montes = () => {
       {/* Summary Cards */}
       {montesWithAge.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="border-border/50 shadow-md">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Montes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-foreground">{montesWithAge.length}</div>
-            </CardContent>
+          <Card className="p-5 flex flex-col justify-between gap-2">
+            <p className="text-sm md:text-base font-semibold text-primary">Total Montes</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
+                {montesWithAge.length}
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-muted-foreground">lotes</span>
+            </div>
           </Card>
 
-          <Card className="border-border/50 shadow-md">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Superficie Total</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-foreground">
-                {montesWithAge.reduce((acc, m) => acc + m.hectareas, 0).toFixed(1)} ha
-              </div>
-            </CardContent>
+          <Card className="p-5 flex flex-col justify-between gap-2">
+            <p className="text-sm md:text-base font-semibold text-primary">Superficie Total</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
+                {montesWithAge.reduce((acc, m) => acc + m.hectareas, 0).toFixed(1)}
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-muted-foreground">ha</span>
+            </div>
           </Card>
 
-          <Card className="border-border/50 shadow-md">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Edad Promedio</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-foreground">
-                {Math.round(montesWithAge.reduce((acc, m) => acc + m.edad, 0) / montesWithAge.length)} años
-              </div>
-            </CardContent>
+          <Card className="p-5 flex flex-col justify-between gap-2">
+            <p className="text-sm md:text-base font-semibold text-primary">Edad Promedio</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
+                {Math.round(montesWithAge.reduce((acc, m) => acc + m.edad, 0) / montesWithAge.length)}
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-muted-foreground">años</span>
+            </div>
           </Card>
         </div>
       )}
@@ -136,7 +135,7 @@ const Montes = () => {
         {montesWithAge.map((monte) => (
           <Card
             key={monte.id}
-            className="border-border/50 shadow-md hover:shadow-lg transition-all relative"
+            className="hover:shadow-lg transition-all relative"
           >
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -164,7 +163,7 @@ const Montes = () => {
             </DropdownMenu>
             <CardHeader>
               <div className="flex justify-between items-start pr-8">
-                <CardTitle className="text-lg text-foreground">{monte.nombre}</CardTitle>
+                <CardTitle>{monte.nombre}</CardTitle>
                 {monte.edad < 7 ? (
                   <Badge variant="secondary" className="bg-warning text-warning-foreground">
                     En Crecimiento

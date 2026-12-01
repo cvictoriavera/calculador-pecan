@@ -455,8 +455,8 @@ const Campanas = () => {
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl text-foreground mb-2">Campañas</h1>
-            <p className="text-muted-foreground">Gestión de ciclos anuales de Producción</p>
+            <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">Campañas</h1>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Gestión de ciclos anuales de producción</p>
           </div>
         </div>
         <Card className="border-border/50 shadow-md">
@@ -474,16 +474,16 @@ const Campanas = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl mb-2">Campañas</h1>
-          <p className="text-muted-foreground">Gestión de ciclos anuales de producción</p>
+          <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">Campañas</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">Gestión de ciclos anuales de producción</p>
         </div>
         <div className="flex items-center gap-2">
           <Button
             onClick={handleNuevaCampana}
             disabled={isCreating || isCampaignDisabled}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-medium gap-2 shadow-xs"
           >
             {isCreating ? (
               <>
@@ -547,7 +547,7 @@ const Campanas = () => {
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
-                      <CardTitle className="text-2xl text-foreground">
+                      <CardTitle>
                         Campaña {year}
                       </CardTitle>
                       <div className="flex items-center gap-2 mt-1">

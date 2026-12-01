@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
+import { useTheme } from "next-themes";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -86,55 +87,55 @@ const CATEGORIES_CONFIG: Record<string, CategoryConfig> = {
   "mano-obra": {
     id: "mano-obra",
     label: "Mano de Obra",
-    color: "#ba995c",
+    color: "#a37764",
     icon: Users,
   },
   cosecha: {
     id: "cosecha",
     label: "Cosecha",
-    color: "#f2794a",
+    color: "#6b4c42",
     icon: Wheat,
   },
   energia: {
     id: "energia",
     label: "Energía",
-    color: "#f2c02b",
+    color: "#c49a6c",
     icon: Zap,
   },
   mantenimientos: {
     id: "mantenimientos",
     label: "Mantenimientos",
-    color: "#cb2030",
+    color: "#8a655a",
     icon: Wrench,
   },
   combustible: {
     id: "combustible",
     label: "Combustible",
-    color: "#22469c",
+    color: "#c39e88",
     icon: Fuel,
   },
   insumos: {
     id: "insumos",
     label: "Insumos",
-    color: "#16af92",
+    color: "#baab92",
     icon: FlaskConical,
   },
   "gastos-admin": {
     id: "gastos-admin",
     label: "Administración",
-    color: "#762c4d",
+    color: "#a28777",
     icon: FileText,
   },
   "costos-oportunidad": {
     id: "costos-oportunidad",
     label: "Oportunidad",
-    color: "#bc5930",
+    color: "#E4C7B8",
     icon: TrendingUp,
   },
   otros: {
     id: "otros",
     label: "Otros",
-    color: "#64748b",
+    color: "#7c7168",
     icon: MoreHorizontal,
   },
 };
@@ -198,15 +199,15 @@ const categoriaLabels: Record<string, string> = {
 };
 
 const categoriaColors: Record<string, string> = {
-  insumos: "#16af92",
-  combustible: "#22469c",
-  "mano-obra": "#ba995c",
-  energia: "#f2c02b",
-  cosecha: "#f2794a",
-  "gastos-admin": "#762c4d",
-  mantenimientos: "#cb2030",
-  "costos-oportunidad": "#bc5930",
-  otros: "#64748b",
+  insumos: "#baab92",
+  combustible: "#c39e88",
+  "mano-obra": "#a37764",
+  energia: "#c49a6c",
+  cosecha: "#6b4c42",
+  "gastos-admin": "#a28777",
+  mantenimientos: "#8a655a",
+  "costos-oportunidad": "#E4C7B8",
+  otros: "#7c7168",
 };
 
 // Formateadores numéricos de estilo argentino (como en los screenshots)
@@ -329,6 +330,8 @@ const Costos = () => {
   const legendMeasureRef = useRef<HTMLDivElement | null>(null);
 
   // Filtros de evolución histórica
+  const { resolvedTheme } = useTheme();
+  const isDarkTheme = resolvedTheme === "dark";
   const [selectedHistoricalRubro, setSelectedHistoricalRubro] = useState<string>("all");
   const [timeRangeFilter, setTimeRangeFilter] = useState<"all" | "last3" | "last5" | "custom">("last5");
   const [mostrarCostoKg, setMostrarCostoKg] = useState<boolean>(true);
@@ -342,7 +345,7 @@ const Costos = () => {
     (selectedHistoricalRubro !== "all"
       ? categoriaColors[selectedHistoricalRubro]
       : undefined) ||
-    "#54443e";
+    (isDarkTheme ? "#c39e88" : "#54443e");
   const historicalBarLabel = selectedHistoricalCategory
     ? `Costo Total (${selectedHistoricalCategory.label})`
     : "Costo Total";
@@ -684,12 +687,12 @@ const Costos = () => {
       return (
         <span
           className={cn(
-            "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] md:text-[11px] font-semibold border shrink-0",
+            "inline-flex items-center gap-0.5 text-[11px] font-semibold shrink-0",
             isPositive
-              ? "bg-rose-50 text-rose-700 border-rose-200/80"
+              ? "text-[#c9534b] dark:text-[#e06c65]"
               : isNegative
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
-                : "bg-stone-50 text-stone-600 border-stone-200"
+                ? "text-emerald-700 dark:text-emerald-400"
+                : "text-[#8f827a] dark:text-muted-foreground"
           )}
           title={
             prevCampaignYear
@@ -700,9 +703,9 @@ const Costos = () => {
           }
         >
           {isPositive ? (
-            <TrendingUp className="w-2.5 h-2.5 text-rose-600 shrink-0" />
+            <TrendingUp className="w-3 h-3 shrink-0" />
           ) : isNegative ? (
-            <TrendingDown className="w-2.5 h-2.5 text-emerald-600 shrink-0" />
+            <TrendingDown className="w-3 h-3 shrink-0" />
           ) : null}
           {isPositive ? "+" : ""}
           {formatDecimal(percentage, 1)}%
@@ -1254,7 +1257,7 @@ const Costos = () => {
     (diff: number, percentage: number | null, isHigherBetter: boolean = false) => {
       if (percentage === null) {
         return (
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] md:text-[11px] font-semibold border bg-stone-50 text-stone-400 border-stone-200">
+          <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] md:text-[11px] font-semibold border bg-stone-50 dark:bg-muted/60 text-stone-400 border-stone-200 dark:border-border">
             —
           </span>
         );
@@ -1269,12 +1272,12 @@ const Costos = () => {
       return (
         <span
           className={cn(
-            "inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] md:text-[11px] font-semibold border shrink-0",
+            "inline-flex items-center gap-0.5 text-[11px] font-semibold shrink-0",
             isGood
-              ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+              ? "text-emerald-700 dark:text-emerald-400"
               : isBad
-                ? "bg-rose-50 text-rose-700 border-rose-200/80"
-                : "bg-stone-50 text-stone-600 border-stone-200"
+                ? "text-[#c9534b] dark:text-[#e06c65]"
+                : "text-[#8f827a] dark:text-muted-foreground"
           )}
         >
           {isPositive ? (
@@ -1429,7 +1432,7 @@ const Costos = () => {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       {/* Barra superior unificada: Título + Selector de Campaña | Tabs + CTA */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -1448,7 +1451,7 @@ const Costos = () => {
                 className={cn(
                   "p-1.5 rounded-lg transition-colors",
                   prevCampaignYear
-                    ? "text-[#8c735d] hover:text-primary hover:bg-muted/70 cursor-pointer"
+                    ? "text-[#8c735d] dark:text-muted-foreground hover:text-primary hover:bg-muted/70 cursor-pointer"
                     : "text-[#c2b6ab] cursor-not-allowed opacity-50"
                 )}
               >
@@ -1460,7 +1463,7 @@ const Costos = () => {
                   value={currentYearNum}
                   onChange={(e) => setCurrentCampaign(Number(e.target.value))}
                   aria-label="Seleccionar campaña"
-                  className="appearance-none bg-white border border-stone-200 text-primary text-xs sm:text-sm font-medium rounded-xl px-3 py-1.5 pr-8 focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
+                  className="appearance-none bg-card border border-stone-200 dark:border-border text-primary dark:text-foreground text-xs sm:text-sm font-medium rounded-xl px-3 py-1.5 pr-8 focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
                 >
                   {sortedCampaignYears.length > 0 ? (
                     sortedCampaignYears.map((year) => {
@@ -1492,7 +1495,7 @@ const Costos = () => {
                 className={cn(
                   "p-1.5 rounded-lg transition-colors",
                   nextCampaignYear
-                    ? "text-[#8c735d] hover:text-primary hover:bg-muted/70 cursor-pointer"
+                    ? "text-[#8c735d] dark:text-muted-foreground hover:text-primary hover:bg-muted/70 cursor-pointer"
                     : "text-[#c2b6ab] cursor-not-allowed opacity-50"
                 )}
               >
@@ -1510,8 +1513,8 @@ const Costos = () => {
               className={cn(
                 "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all",
                 activeTab === "resumen"
-                  ? "bg-background text-primary hover:text-accent shadow-xs font-semibold"
-                  : "text-[#8c7b70] hover:text-accent"
+                  ? "bg-background text-primary dark:text-foreground hover:text-accent shadow-xs font-semibold"
+                  : "text-[#8c7b70] dark:text-muted-foreground hover:text-accent"
               )}
             >
               Resumen de campaña {currentCampaign}
@@ -1521,8 +1524,8 @@ const Costos = () => {
               className={cn(
                 "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all",
                 activeTab === "historico"
-                  ? "bg-white text-primary hover:text-accent shadow-xs font-semibold"
-                  : "text-[#8c7b70] hover:text-accent"
+                  ? "bg-background text-primary dark:text-foreground hover:text-accent shadow-xs font-semibold"
+                  : "text-[#8c7b70] dark:text-muted-foreground hover:text-accent"
               )}
             >
               Evolución histórica
@@ -1532,8 +1535,8 @@ const Costos = () => {
               className={cn(
                 "px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all",
                 activeTab === "comparaciones"
-                  ? "bg-white text-primary hover:text-accent shadow-xs font-semibold"
-                  : "text-[#8c7b70] hover:text-accent"
+                  ? "bg-background text-primary dark:text-foreground hover:text-accent shadow-xs font-semibold"
+                  : "text-[#8c7b70] dark:text-muted-foreground hover:text-accent"
               )}
             >
               Comparaciones
@@ -1545,7 +1548,7 @@ const Costos = () => {
               setEditingCosto(null);
               setSheetOpen(true);
             }}
-            className="bg-[#4a3e39] hover:bg-[#3d322d] text-white px-5 py-2 rounded-xl font-medium gap-2 shadow-xs transition-colors shrink-0"
+            className="bg-[#4a3e39] hover:bg-[#3d322d] text-white dark:bg-primary dark:hover:bg-primary/90 dark:text-primary-foreground px-5 py-2 rounded-xl font-medium gap-2 shadow-xs transition-colors shrink-0"
           >
             <Plus className="h-4 w-4 stroke-[2.5]" />
             Cargar Costos
@@ -1562,7 +1565,7 @@ const Costos = () => {
           {/* Fila Superior: 4 KPIs horizontales compactas */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
             {/* Card 1: Total Costos Operativos */}
-            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm md:text-base font-semibold text-primary">
                   Costo Total Operativo
@@ -1571,10 +1574,10 @@ const Costos = () => {
               </div>
 
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
                   ${formatDecimal(totalCostos, 2)}
                 </span>
-                <span className="text-xs sm:text-sm font-medium text-[#8f827a] shrink-0">
+                <span className="text-xs sm:text-sm font-medium text-[#8f827a] dark:text-muted-foreground shrink-0">
                   USD
                 </span>
               </div>
@@ -1582,7 +1585,7 @@ const Costos = () => {
               <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs min-h-[22px]">
                 {totalCostos <= 0 ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin costos registrados
                     </span>
                     <button
@@ -1599,7 +1602,7 @@ const Costos = () => {
                   </>
                 ) : !hasPrevTotalCosts ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin datos en {prevYearForComparison}
                     </span>
                     <button
@@ -1616,24 +1619,24 @@ const Costos = () => {
                     {totalCostosVariation.percentage !== null && (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border",
+                          "inline-flex items-center gap-0.5 text-xs font-semibold",
                           totalCostosVariation.diff > 0
-                            ? "bg-rose-50 text-rose-700 border-rose-200/80"
+                            ? "text-[#c9534b] dark:text-[#e06c65]"
                             : totalCostosVariation.diff < 0
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
-                              : "bg-stone-50 text-stone-600 border-stone-200"
+                              ? "text-emerald-700 dark:text-emerald-400"
+                              : "text-[#8f827a] dark:text-muted-foreground"
                         )}
                       >
                         {totalCostosVariation.diff > 0 ? (
-                          <TrendingUp className="w-3 h-3 text-rose-600" />
+                          <TrendingUp className="w-3.5 h-3.5 shrink-0" />
                         ) : totalCostosVariation.diff < 0 ? (
-                          <TrendingDown className="w-3 h-3 text-emerald-600" />
+                          <TrendingDown className="w-3.5 h-3.5 shrink-0" />
                         ) : null}
                         {totalCostosVariation.diff > 0 ? "+" : ""}
                         {formatDecimal(totalCostosVariation.percentage, 1)}%
                       </span>
                     )}
-                    <span className="font-medium text-primary/80">
+                    <span className="font-medium text-primary/80 dark:text-muted-foreground">
                       {totalCostosVariation.diff > 0
                         ? `+${formatCurrency(Math.abs(totalCostosVariation.diff))}`
                         : totalCostosVariation.diff < 0
@@ -1647,7 +1650,7 @@ const Costos = () => {
             </div>
 
             {/* Card 2: Costo Total por Ha */}
-            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm md:text-base font-semibold text-primary">
                   Costo Total por Ha
@@ -1656,10 +1659,10 @@ const Costos = () => {
               </div>
 
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
                   ${formatDecimal(costoPorHectarea, 2)}
                 </span>
-                <span className="text-xs sm:text-sm font-medium text-[#8f827a] shrink-0">
+                <span className="text-xs sm:text-sm font-medium text-[#8f827a] dark:text-muted-foreground shrink-0">
                   USD/Ha
                 </span>
               </div>
@@ -1667,7 +1670,7 @@ const Costos = () => {
               <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs min-h-[22px]">
                 {totalAreaPlantada <= 0 ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin lotes registrados
                     </span>
                     <Link
@@ -1680,7 +1683,7 @@ const Costos = () => {
                   </>
                 ) : totalCostos <= 0 ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin costos registrados
                     </span>
                     <button
@@ -1697,7 +1700,7 @@ const Costos = () => {
                   </>
                 ) : !hasPrevCostPerHa ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin datos en {prevYearForComparison}
                     </span>
                     <button
@@ -1714,24 +1717,24 @@ const Costos = () => {
                     {costoPorHaVariation.percentage !== null && (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border",
+                          "inline-flex items-center gap-0.5 text-xs font-semibold",
                           costoPorHaVariation.diff > 0
-                            ? "bg-rose-50 text-rose-700 border-rose-200/80"
+                            ? "text-[#c9534b] dark:text-[#e06c65]"
                             : costoPorHaVariation.diff < 0
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
-                              : "bg-stone-50 text-stone-600 border-stone-200"
+                              ? "text-emerald-700 dark:text-emerald-400"
+                              : "text-[#8f827a] dark:text-muted-foreground"
                         )}
                       >
                         {costoPorHaVariation.diff > 0 ? (
-                          <TrendingUp className="w-3 h-3 text-rose-600" />
+                          <TrendingUp className="w-3.5 h-3.5 shrink-0" />
                         ) : costoPorHaVariation.diff < 0 ? (
-                          <TrendingDown className="w-3 h-3 text-emerald-600" />
+                          <TrendingDown className="w-3.5 h-3.5 shrink-0" />
                         ) : null}
                         {costoPorHaVariation.diff > 0 ? "+" : ""}
                         {formatDecimal(costoPorHaVariation.percentage, 1)}%
                       </span>
                     )}
-                    <span className="font-medium text-primary/80">
+                    <span className="font-medium text-primary/80 dark:text-muted-foreground">
                       {costoPorHaVariation.diff > 0
                         ? `+$${formatDecimal(Math.abs(costoPorHaVariation.diff), 2)}`
                         : costoPorHaVariation.diff < 0
@@ -1745,7 +1748,7 @@ const Costos = () => {
             </div>
 
             {/* Card 3: Kilos Cosechados por Ha */}
-            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm md:text-base font-semibold text-primary">
                   Kilos Cosechados por Ha
@@ -1754,10 +1757,10 @@ const Costos = () => {
               </div>
 
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
                   {formatDecimal(kilosPorHectarea, 2)}
                 </span>
-                <span className="text-xs sm:text-sm font-medium text-[#8f827a] shrink-0">
+                <span className="text-xs sm:text-sm font-medium text-[#8f827a] dark:text-muted-foreground shrink-0">
                   Kg/Ha
                 </span>
               </div>
@@ -1765,7 +1768,7 @@ const Costos = () => {
               <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs min-h-[22px]">
                 {totalAreaPlantada <= 0 ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin lotes registrados
                     </span>
                     <Link
@@ -1778,7 +1781,7 @@ const Costos = () => {
                   </>
                 ) : totalKilos <= 0 ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin cosecha registrada
                     </span>
                     <Link
@@ -1791,7 +1794,7 @@ const Costos = () => {
                   </>
                 ) : !hasPrevProduction ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin datos en {prevYearForComparison}
                     </span>
                     <button
@@ -1808,24 +1811,24 @@ const Costos = () => {
                     {kilosPorHaVariation.percentage !== null && (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border",
+                          "inline-flex items-center gap-0.5 text-xs font-semibold",
                           kilosPorHaVariation.diff > 0
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                            ? "text-emerald-700 dark:text-emerald-400"
                             : kilosPorHaVariation.diff < 0
-                              ? "bg-rose-50 text-rose-700 border-rose-200/80"
-                              : "bg-stone-50 text-stone-600 border-stone-200"
+                              ? "text-[#c9534b] dark:text-[#e06c65]"
+                              : "text-[#8f827a] dark:text-muted-foreground"
                         )}
                       >
                         {kilosPorHaVariation.diff > 0 ? (
-                          <TrendingUp className="w-3 h-3 text-emerald-600" />
+                          <TrendingUp className="w-3.5 h-3.5 shrink-0" />
                         ) : kilosPorHaVariation.diff < 0 ? (
-                          <TrendingDown className="w-3 h-3 text-rose-600" />
+                          <TrendingDown className="w-3.5 h-3.5 shrink-0" />
                         ) : null}
                         {kilosPorHaVariation.diff > 0 ? "+" : ""}
                         {formatDecimal(kilosPorHaVariation.percentage, 1)}%
                       </span>
                     )}
-                    <span className="font-medium text-primary/80">
+                    <span className="font-medium text-primary/80 dark:text-muted-foreground">
                       {kilosPorHaVariation.diff > 0
                         ? `+${formatDecimal(Math.abs(kilosPorHaVariation.diff), 2)} kg/ha`
                         : kilosPorHaVariation.diff < 0
@@ -1839,7 +1842,7 @@ const Costos = () => {
             </div>
 
             {/* Card 4: Costo Total por Kilo */}
-            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 shadow-md flex flex-col justify-between gap-2.5 overflow-hidden">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm md:text-base font-semibold text-primary">
                   Costo Total por Kilo
@@ -1848,10 +1851,10 @@ const Costos = () => {
               </div>
 
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
                   ${formatDecimal(costoPorKilo, 2)}
                 </span>
-                <span className="text-xs sm:text-sm font-medium text-[#8f827a] shrink-0">
+                <span className="text-xs sm:text-sm font-medium text-[#8f827a] dark:text-muted-foreground shrink-0">
                   USD/Kg
                 </span>
               </div>
@@ -1859,7 +1862,7 @@ const Costos = () => {
               <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs min-h-[22px]">
                 {totalKilos <= 0 ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin cosecha registrada
                     </span>
                     <Link
@@ -1872,7 +1875,7 @@ const Costos = () => {
                   </>
                 ) : totalCostos <= 0 ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin costos registrados
                     </span>
                     <button
@@ -1889,7 +1892,7 @@ const Costos = () => {
                   </>
                 ) : !hasPrevCostPerKg ? (
                   <>
-                    <span className="font-medium text-[#8f827a]">
+                    <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
                       Sin datos en {prevYearForComparison}
                     </span>
                     <button
@@ -1906,24 +1909,24 @@ const Costos = () => {
                     {costoPorKgVariation.percentage !== null && (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border",
+                          "inline-flex items-center gap-0.5 text-xs font-semibold",
                           costoPorKgVariation.diff > 0
-                            ? "bg-rose-50 text-rose-700 border-rose-200/80"
+                            ? "text-[#c9534b] dark:text-[#e06c65]"
                             : costoPorKgVariation.diff < 0
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
-                              : "bg-stone-50 text-stone-600 border-stone-200"
+                              ? "text-emerald-700 dark:text-emerald-400"
+                              : "text-[#8f827a] dark:text-muted-foreground"
                         )}
                       >
                         {costoPorKgVariation.diff > 0 ? (
-                          <TrendingUp className="w-3 h-3 text-rose-600" />
+                          <TrendingUp className="w-3.5 h-3.5 shrink-0" />
                         ) : costoPorKgVariation.diff < 0 ? (
-                          <TrendingDown className="w-3 h-3 text-emerald-600" />
+                          <TrendingDown className="w-3.5 h-3.5 shrink-0" />
                         ) : null}
                         {costoPorKgVariation.diff > 0 ? "+" : ""}
                         {formatDecimal(costoPorKgVariation.percentage, 1)}%
                       </span>
                     )}
-                    <span className="font-medium text-primary/80">
+                    <span className="font-medium text-primary/80 dark:text-muted-foreground">
                       {costoPorKgVariation.diff > 0
                         ? `+$${formatDecimal(Math.abs(costoPorKgVariation.diff), 2)}`
                         : costoPorKgVariation.diff < 0
@@ -1938,7 +1941,7 @@ const Costos = () => {
           </div>
 
           {/* Fila Media: Distribución por Rubros (Barra segmentada + Mayor Costo) */}
-          <div className="bg-white rounded-2xl border border-stone-200/60 p-5 md:p-6 shadow-md">
+          <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 md:p-6 shadow-md">
             <div className="flex flex-col lg:flex-row lg:items-center gap-6">
               {/* Zona Izquierda: Título + Mayor Costo */}
               <div className="lg:w-[270px] xl:w-[300px] shrink-0 space-y-1.5">
@@ -1946,13 +1949,13 @@ const Costos = () => {
                   Distribución por Rubros
                 </h2>
                 {highestCostoPorHaRubro ? (
-                  <div className="text-xs sm:text-sm text-[#6b5e56] leading-relaxed">
-                    <p className="font-medium text-[#8f827a]">Mayor Costo:</p>
+                  <div className="text-xs sm:text-sm text-[#6b5e56] dark:text-muted-foreground leading-relaxed">
+                    <p className="font-medium text-[#8f827a] dark:text-muted-foreground">Mayor Costo:</p>
                     <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                      <span className="font-semibold text-primary">
+                      <span className="font-semibold text-primary dark:text-foreground">
                         {highestCostoPorHaRubro.label}
                       </span>
-                      <span className="text-[#6b5e56]">
+                      <span className="text-[#6b5e56] dark:text-muted-foreground">
                         (${formatDecimal(highestCostoPorHaRubro.costoPorHa, 2)}/Ha
                         {prevCampaignObj && highestCostoPorHaRubro.varCostoPorHa.percentage !== null ? "," : ")"}
                       </span>
@@ -1962,7 +1965,7 @@ const Costos = () => {
                             highestCostoPorHaRubro.varCostoPorHa.diff,
                             highestCostoPorHaRubro.varCostoPorHa.percentage
                           )}
-                          <span className="text-xs text-[#8f827a]">
+                          <span className="text-xs text-[#8f827a] dark:text-muted-foreground">
                             vs {prevCampaignYear})
                           </span>
                         </>
@@ -1970,7 +1973,7 @@ const Costos = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#8f827a]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#8f827a] dark:text-muted-foreground">
                     <span>
                       {totalAreaPlantada <= 0
                         ? "No has registrado tus lotes aún"
@@ -2004,7 +2007,7 @@ const Costos = () => {
               {/* Zona Derecha: Barra horizontal segmentada + Leyenda */}
               <div className="flex-1 min-w-0 space-y-3">
                 {activeBreakdownList.length > 0 ? (
-                  <div className="w-full h-10 rounded-xl overflow-hidden flex gap-0.5 bg-stone-100">
+                  <div className="w-full h-10 rounded-xl overflow-hidden flex gap-0.5 bg-stone-100 dark:bg-muted">
                     {activeBreakdownList.map((item) => (
                       <div
                         key={item.key}
@@ -2018,7 +2021,7 @@ const Costos = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="w-full h-10 rounded-xl bg-stone-100 flex items-center justify-center text-xs text-[#8f827a]">
+                  <div className="w-full h-10 rounded-xl bg-stone-100 dark:bg-muted flex items-center justify-center text-xs text-[#8f827a] dark:text-muted-foreground">
                     Sin costos registrados para distribuir en la campaña {currentCampaign}
                   </div>
                 )}
@@ -2061,7 +2064,7 @@ const Costos = () => {
                       {/* Leyenda visible adaptada al ancho */}
                       <div
                         className={cn(
-                          "flex items-center gap-x-4 gap-y-1.5 text-xs text-[#4a3e39]",
+                          "flex items-center gap-x-4 gap-y-1.5 text-xs text-[#4a3e39] dark:text-foreground",
                           showAllRubrosDistribution ? "flex-wrap" : "flex-nowrap"
                         )}
                       >
@@ -2077,7 +2080,7 @@ const Costos = () => {
                             />
                             <span className="font-medium">
                               {item.label}{" "}
-                              <span className="text-[#8f827a] font-normal">
+                              <span className="text-[#8f827a] dark:text-muted-foreground font-normal">
                                 ({formatDecimal(item.percentage, 1)}%)
                               </span>
                             </span>
@@ -2105,7 +2108,7 @@ const Costos = () => {
           {/* Fila Inferior: Detalle de Costos y Detalle de Insumos (cada una en su propia fila completa) */}
           <div className="flex flex-col gap-6">
             {/* Tabla 1: Detalle de Costos campaña */}
-            <div className="w-full bg-white rounded-2xl border border-stone-200/60 p-6 shadow-md flex flex-col justify-between">
+            <div className="w-full bg-card rounded-2xl border border-stone-200/60 dark:border-border p-6 shadow-md flex flex-col justify-between">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-base md:text-lg font-bold text-primary">
                   Detalle de Costos campaña {currentCampaign}
@@ -2117,7 +2120,7 @@ const Costos = () => {
                     setEditingCosto(null);
                     setSheetOpen(true);
                   }}
-                  className="border-[#d5cdc4] text-[#4a3e39] hover:text-primary hover:bg-stone-50 rounded-xl px-3 py-1.5 text-xs font-semibold gap-1.5 h-8 shadow-2xs"
+                  className="border-[#d5cdc4] dark:border-border text-[#4a3e39] dark:text-foreground hover:text-primary hover:bg-stone-50 dark:bg-muted/60 rounded-xl px-3 py-1.5 text-xs font-semibold gap-1.5 h-8 shadow-2xs"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   Editar costos
@@ -2128,7 +2131,7 @@ const Costos = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#e8e2d9] text-xs text-[#8f827a] font-medium">
+                    <tr className="border-b border-[#e8e2d9] dark:border-border text-xs text-[#8f827a] dark:text-muted-foreground font-medium">
                       <th className="text-left pb-3 font-medium whitespace-nowrap">Rubro/Categoría</th>
                       <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Total</th>
                       <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Costo / ha</th>
@@ -2136,49 +2139,49 @@ const Costos = () => {
                       <th className="text-right pb-3 font-medium w-24 pr-2 whitespace-nowrap">Acciones</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#f2ece3]">
+                  <tbody className="divide-y divide-[#f2ece3] dark:divide-border/60">
                     {registeredCategoriesList.length > 0 ? (
                       registeredCategoriesList.map((item) => {
                         const IconComponent = item.icon;
                         return (
-                          <tr key={item.key} className="hover:bg-stone-50/60 transition-colors">
+                          <tr key={item.key} className="hover:bg-stone-50/60 dark:bg-muted/60 transition-colors">
                             <td className="py-3.5 text-left">
                               <div className="flex items-center gap-2">
                                 <IconComponent
                                   className="w-4 h-4 shrink-0"
                                   style={{ color: item.color }}
                                 />
-                                <span className="font-medium text-[#2b2623] text-sm whitespace-nowrap">
+                                <span className="font-medium text-[#2b2623] dark:text-foreground text-sm whitespace-nowrap">
                                   {item.label}
                                 </span>
                               </div>
                             </td>
-                            <td className="py-3.5 text-right font-semibold text-[#2b2623] text-sm pr-4 whitespace-nowrap">
+                            <td className="py-3.5 text-right font-semibold text-[#2b2623] dark:text-foreground text-sm pr-4 whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
                                 <span>{formatCurrency(item.amount)}</span>
                                 {renderVariationBadge(item.varTotal.diff, item.varTotal.percentage)}
                               </div>
                             </td>
-                            <td className="py-3.5 text-right text-sm text-[#2b2623] pr-4 whitespace-nowrap">
+                            <td className="py-3.5 text-right text-sm text-[#2b2623] dark:text-foreground pr-4 whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
                                 <div>
                                   <span className="font-semibold">
                                     ${formatDecimal(item.costoPorHa, 2)}
                                   </span>
-                                  <span className="text-xs text-[#8f827a] font-normal ml-1">
+                                  <span className="text-xs text-[#8f827a] dark:text-muted-foreground font-normal ml-1">
                                     USD/Ha
                                   </span>
                                 </div>
                                 {renderVariationBadge(item.varCostoPorHa.diff, item.varCostoPorHa.percentage)}
                               </div>
                             </td>
-                            <td className="py-3.5 text-right text-sm text-[#2b2623] pr-4 whitespace-nowrap">
+                            <td className="py-3.5 text-right text-sm text-[#2b2623] dark:text-foreground pr-4 whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
                                 <div>
                                   <span className="font-semibold">
                                     ${formatDecimal(item.costoPorKg, 2)}
                                   </span>
-                                  <span className="text-xs text-[#8f827a] font-normal ml-1">
+                                  <span className="text-xs text-[#8f827a] dark:text-muted-foreground font-normal ml-1">
                                     USD/Kg
                                   </span>
                                 </div>
@@ -2189,14 +2192,14 @@ const Costos = () => {
                               <div className="flex items-center justify-end gap-2.5 text-stone-400">
                                 <button
                                   onClick={() => handleEditCategory(item.key)}
-                                  className="hover:text-stone-700 transition-colors cursor-pointer"
+                                  className="hover:text-stone-700 dark:text-foreground transition-colors cursor-pointer"
                                   title="Ver detalle"
                                 >
                                   <Eye className="w-4 h-4" />
                                 </button>
                                 <button
                                   onClick={() => handleEditCategory(item.key)}
-                                  className="hover:text-stone-700 transition-colors cursor-pointer"
+                                  className="hover:text-stone-700 dark:text-foreground transition-colors cursor-pointer"
                                   title="Editar"
                                 >
                                   <Pencil className="w-4 h-4" />
@@ -2215,7 +2218,7 @@ const Costos = () => {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={5} className="text-center py-10 text-[#8f827a]">
+                        <td colSpan={5} className="text-center py-10 text-[#8f827a] dark:text-muted-foreground">
                           <p className="text-sm">
                             No hay costos registrados para la campaña {currentCampaign}.
                           </p>
@@ -2226,7 +2229,7 @@ const Costos = () => {
                               setEditingCosto(null);
                               setSheetOpen(true);
                             }}
-                            className="mt-3 gap-1.5 text-xs rounded-xl border-[#d5cdc4] text-[#4a3e39]"
+                            className="mt-3 gap-1.5 text-xs rounded-xl border-[#d5cdc4] dark:border-border text-[#4a3e39] dark:text-foreground"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             Registrar Costo
@@ -2237,30 +2240,30 @@ const Costos = () => {
                   </tbody>
                   {registeredCategoriesList.length > 0 && (
                     <tfoot>
-                      <tr className="border-t-2 border-[#e8e2d9] bg-[#faf8f5]/60 font-semibold text-xs text-[#2b2623]">
-                        <td className="py-3.5 text-left font-bold text-sm text-primary">
+                      <tr className="border-t-2 border-[#e8e2d9] dark:border-border bg-[#faf8f5]/60 dark:bg-muted/50 font-semibold text-xs text-[#2b2623] dark:text-foreground">
+                        <td className="py-3.5 text-left font-bold text-sm text-primary dark:text-foreground">
                           Total Operativo
                         </td>
-                        <td className="py-3.5 text-right font-bold text-sm text-primary pr-4 whitespace-nowrap">
+                        <td className="py-3.5 text-right font-bold text-sm text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <span>{formatCurrency(totalCostos)}</span>
                             {renderVariationBadge(totalCostosVariation.diff, totalCostosVariation.percentage)}
                           </div>
                         </td>
-                        <td className="py-3.5 text-right text-sm font-bold text-primary pr-4 whitespace-nowrap">
+                        <td className="py-3.5 text-right text-sm font-bold text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <div>
                               <span>${formatDecimal(costoPorHectarea, 2)} </span>
-                              <span className="text-xs font-normal text-[#8f827a]">USD/Ha</span>
+                              <span className="text-xs font-normal text-[#8f827a] dark:text-muted-foreground">USD/Ha</span>
                             </div>
                             {renderVariationBadge(costoPorHaVariation.diff, costoPorHaVariation.percentage)}
                           </div>
                         </td>
-                        <td className="py-3.5 text-right text-sm font-bold text-primary pr-4 whitespace-nowrap">
+                        <td className="py-3.5 text-right text-sm font-bold text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <div>
                               <span>${formatDecimal(costoPorKilo, 2)} </span>
-                              <span className="text-xs font-normal text-[#8f827a]">USD/Kg</span>
+                              <span className="text-xs font-normal text-[#8f827a] dark:text-muted-foreground">USD/Kg</span>
                             </div>
                             {renderVariationBadge(costoPorKgVariation.diff, costoPorKgVariation.percentage)}
                           </div>
@@ -2274,10 +2277,10 @@ const Costos = () => {
             </div>
 
             {/* Tabla 2: Detalle del rubro Insumos */}
-            <div className="w-full bg-white rounded-2xl border border-stone-200/60 p-6 shadow-md flex flex-col justify-between">
+            <div className="w-full bg-card rounded-2xl border border-stone-200/60 dark:border-border p-6 shadow-md flex flex-col justify-between">
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[#16af92]/10 flex items-center justify-center text-[#16af92]">
+                  <div className="w-7 h-7 rounded-lg bg-[#baab92]/25 flex items-center justify-center text-[#8a655a]">
                     <FlaskConical className="w-4 h-4" />
                   </div>
                   <h2 className="text-base md:text-lg font-bold text-primary">
@@ -2288,7 +2291,7 @@ const Costos = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => handleEditCategory("insumos")}
-                  className="border-[#d5cdc4] text-[#4a3e39] hover:text-primary hover:bg-stone-50 rounded-xl px-3 py-1.5 text-xs font-semibold gap-1.5 h-8 shadow-2xs"
+                  className="border-[#d5cdc4] dark:border-border text-[#4a3e39] dark:text-foreground hover:text-primary hover:bg-stone-50 dark:bg-muted/60 rounded-xl px-3 py-1.5 text-xs font-semibold gap-1.5 h-8 shadow-2xs"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   Editar insumos
@@ -2299,7 +2302,7 @@ const Costos = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#e8e2d9] text-xs text-[#8f827a] font-medium">
+                    <tr className="border-b border-[#e8e2d9] dark:border-border text-xs text-[#8f827a] dark:text-muted-foreground font-medium">
                       <th className="text-left pb-3 font-medium whitespace-nowrap">Insumo</th>
                       <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Total</th>
                       <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Costo / ha</th>
@@ -2307,13 +2310,13 @@ const Costos = () => {
                       <th className="text-right pb-3 font-medium w-16 pr-2 whitespace-nowrap">Acciones</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#f2ece3]">
+                  <tbody className="divide-y divide-[#f2ece3] dark:divide-border/60">
                     {totalInsumosAmount > 0 || insumosList.some((i) => i.amount > 0) ? (
                       insumosList.map((item) => {
                         const IconComponent = item.icon;
                         const hasValue = item.amount > 0;
                         return (
-                          <tr key={item.key} className="hover:bg-stone-50/60 transition-colors">
+                          <tr key={item.key} className="hover:bg-stone-50/60 dark:bg-muted/60 transition-colors">
                             <td className="py-3.5 text-left">
                               <div className="flex items-center gap-2">
                                 <IconComponent
@@ -2324,7 +2327,7 @@ const Costos = () => {
                                   className={cn(
                                     "text-sm whitespace-nowrap",
                                     hasValue
-                                      ? "font-medium text-[#2b2623]"
+                                      ? "font-medium text-[#2b2623] dark:text-foreground"
                                       : "text-stone-400 font-normal"
                                   )}
                                 >
@@ -2336,7 +2339,7 @@ const Costos = () => {
                               className={cn(
                                 "py-3.5 text-right text-sm pr-4 whitespace-nowrap",
                                 hasValue
-                                  ? "font-semibold text-[#2b2623]"
+                                  ? "font-semibold text-[#2b2623] dark:text-foreground"
                                   : "text-stone-400 font-normal"
                               )}
                             >
@@ -2345,7 +2348,7 @@ const Costos = () => {
                                 {hasValue && renderVariationBadge(item.varTotal.diff, item.varTotal.percentage)}
                               </div>
                             </td>
-                            <td className="py-3.5 text-right text-sm text-[#2b2623] pr-4 whitespace-nowrap">
+                            <td className="py-3.5 text-right text-sm text-[#2b2623] dark:text-foreground pr-4 whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
                                 <div>
                                   <span
@@ -2355,14 +2358,14 @@ const Costos = () => {
                                   >
                                     ${formatDecimal(item.costoPorHa, 2)}
                                   </span>
-                                  <span className="text-xs text-[#8f827a] font-normal ml-1">
+                                  <span className="text-xs text-[#8f827a] dark:text-muted-foreground font-normal ml-1">
                                     USD/Ha
                                   </span>
                                 </div>
                                 {hasValue && renderVariationBadge(item.varCostoPorHa.diff, item.varCostoPorHa.percentage)}
                               </div>
                             </td>
-                            <td className="py-3.5 text-right text-sm text-[#2b2623] pr-4 whitespace-nowrap">
+                            <td className="py-3.5 text-right text-sm text-[#2b2623] dark:text-foreground pr-4 whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
                                 <div>
                                   <span
@@ -2372,7 +2375,7 @@ const Costos = () => {
                                   >
                                     ${formatDecimal(item.costoPorKg, 2)}
                                   </span>
-                                  <span className="text-xs text-[#8f827a] font-normal ml-1">
+                                  <span className="text-xs text-[#8f827a] dark:text-muted-foreground font-normal ml-1">
                                     USD/Kg
                                   </span>
                                 </div>
@@ -2383,7 +2386,7 @@ const Costos = () => {
                               <div className="flex items-center justify-end gap-2.5 text-stone-400">
                                 <button
                                   onClick={() => handleEditCategory("insumos")}
-                                  className="hover:text-stone-700 transition-colors cursor-pointer"
+                                  className="hover:text-stone-700 dark:text-foreground transition-colors cursor-pointer"
                                   title="Editar insumo"
                                 >
                                   <Pencil className="w-4 h-4" />
@@ -2395,7 +2398,7 @@ const Costos = () => {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={5} className="text-center py-10 text-[#8f827a]">
+                        <td colSpan={5} className="text-center py-10 text-[#8f827a] dark:text-muted-foreground">
                           <p className="text-sm">
                             No hay costos de insumos registrados para la campaña {currentCampaign}.
                           </p>
@@ -2403,7 +2406,7 @@ const Costos = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => handleEditCategory("insumos")}
-                            className="mt-3 gap-1.5 text-xs rounded-xl border-[#d5cdc4] text-[#4a3e39]"
+                            className="mt-3 gap-1.5 text-xs rounded-xl border-[#d5cdc4] dark:border-border text-[#4a3e39] dark:text-foreground"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             Cargar Insumos
@@ -2414,30 +2417,30 @@ const Costos = () => {
                   </tbody>
                   {(totalInsumosAmount > 0 || insumosList.some((i) => i.amount > 0)) && (
                     <tfoot>
-                      <tr className="border-t-2 border-[#e8e2d9] bg-[#faf8f5]/60 font-semibold text-xs text-[#2b2623]">
-                        <td className="py-3.5 text-left font-bold text-sm text-primary">
+                      <tr className="border-t-2 border-[#e8e2d9] dark:border-border bg-[#faf8f5]/60 dark:bg-muted/50 font-semibold text-xs text-[#2b2623] dark:text-foreground">
+                        <td className="py-3.5 text-left font-bold text-sm text-primary dark:text-foreground">
                           Total Insumos
                         </td>
-                        <td className="py-3.5 text-right font-bold text-sm text-primary pr-4 whitespace-nowrap">
+                        <td className="py-3.5 text-right font-bold text-sm text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <span>{formatCurrency(totalInsumosAmount)}</span>
                             {renderVariationBadge(totalInsumosVariation.diff, totalInsumosVariation.percentage)}
                           </div>
                         </td>
-                        <td className="py-3.5 text-right text-sm font-bold text-primary pr-4 whitespace-nowrap">
+                        <td className="py-3.5 text-right text-sm font-bold text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <div>
                               <span>${formatDecimal(totalInsumosCostoPorHa, 2)} </span>
-                              <span className="text-xs font-normal text-[#8f827a]">USD/Ha</span>
+                              <span className="text-xs font-normal text-[#8f827a] dark:text-muted-foreground">USD/Ha</span>
                             </div>
                             {renderVariationBadge(totalInsumosCostoPorHaVariation.diff, totalInsumosCostoPorHaVariation.percentage)}
                           </div>
                         </td>
-                        <td className="py-3.5 text-right text-sm font-bold text-primary pr-4 whitespace-nowrap">
+                        <td className="py-3.5 text-right text-sm font-bold text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <div>
                               <span>${formatDecimal(totalInsumosCostoPorKg, 2)} </span>
-                              <span className="text-xs font-normal text-[#8f827a]">USD/Kg</span>
+                              <span className="text-xs font-normal text-[#8f827a] dark:text-muted-foreground">USD/Kg</span>
                             </div>
                             {renderVariationBadge(totalInsumosCostoPorKgVariation.diff, totalInsumosCostoPorKgVariation.percentage)}
                           </div>
@@ -2459,7 +2462,7 @@ const Costos = () => {
       {activeTab === "historico" && (
         <div className="space-y-6 animate-in fade-in-50 duration-200">
           {/* Card Gráfico de Barras con Filtros */}
-          <div className="bg-white rounded-2xl border border-stone-200/60 p-6 shadow-md">
+          <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-6 shadow-md">
             {/* Toolbar superior del gráfico */}
             <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
               <h2 className="text-base md:text-lg font-bold text-primary">
@@ -2472,7 +2475,7 @@ const Costos = () => {
                   <select
                     value={selectedHistoricalRubro}
                     onChange={(e) => setSelectedHistoricalRubro(e.target.value)}
-                    className="appearance-none bg-white border border-stone-200 text-[#4a3e39] text-xs font-medium rounded-xl px-3 py-1.5 pr-8 focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
+                    className="appearance-none bg-card border border-stone-200 dark:border-border text-[#4a3e39] dark:text-foreground text-xs font-medium rounded-xl px-3 py-1.5 pr-8 focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
                   >
                     <option value="all">Todos los rubros</option>
                     {Object.entries(CATEGORIES_CONFIG).map(([key, config]) => (
@@ -2485,14 +2488,14 @@ const Costos = () => {
                 </div>
 
                 {/* Filtro de Años (Pill Group) */}
-                <div className="inline-flex items-center rounded-xl border border-stone-200 p-0.5 bg-stone-50/60 text-xs shadow-2xs">
+                <div className="inline-flex items-center rounded-xl border border-stone-200 dark:border-border p-0.5 bg-stone-50/60 dark:bg-muted/60 text-xs shadow-2xs">
                   <button
                     onClick={() => setTimeRangeFilter("all")}
                     className={cn(
                       "px-2.5 py-1 rounded-lg font-medium transition-all",
                       timeRangeFilter === "all"
-                        ? "bg-white text-[#4a3e39] shadow-2xs font-semibold"
-                        : "text-stone-500 hover:text-stone-800"
+                        ? "bg-card text-[#4a3e39] dark:text-foreground shadow-2xs font-semibold"
+                        : "text-stone-500 dark:text-muted-foreground hover:text-stone-800 dark:hover:text-foreground"
                     )}
                   >
                     Todos
@@ -2502,8 +2505,8 @@ const Costos = () => {
                     className={cn(
                       "px-2.5 py-1 rounded-lg font-medium transition-all",
                       timeRangeFilter === "last3"
-                        ? "bg-white text-[#4a3e39] shadow-2xs font-semibold"
-                        : "text-stone-500 hover:text-stone-800"
+                        ? "bg-card text-[#4a3e39] dark:text-foreground shadow-2xs font-semibold"
+                        : "text-stone-500 dark:text-muted-foreground hover:text-stone-800 dark:hover:text-foreground"
                     )}
                   >
                     Últimos 3 años
@@ -2513,8 +2516,8 @@ const Costos = () => {
                     className={cn(
                       "px-2.5 py-1 rounded-lg font-medium transition-all",
                       timeRangeFilter === "last5"
-                        ? "bg-white text-[#4a3e39] shadow-2xs font-semibold"
-                        : "text-stone-500 hover:text-stone-800"
+                        ? "bg-card text-[#4a3e39] dark:text-foreground shadow-2xs font-semibold"
+                        : "text-stone-500 dark:text-muted-foreground hover:text-stone-800 dark:hover:text-foreground"
                     )}
                   >
                     Últimos 5 años
@@ -2533,8 +2536,8 @@ const Costos = () => {
                     className={cn(
                       "px-2.5 py-1 rounded-lg font-medium transition-all",
                       timeRangeFilter === "custom"
-                        ? "bg-white text-[#4a3e39] shadow-2xs font-semibold"
-                        : "text-stone-500 hover:text-stone-800"
+                        ? "bg-card text-[#4a3e39] dark:text-foreground shadow-2xs font-semibold"
+                        : "text-stone-500 dark:text-muted-foreground hover:text-stone-800 dark:hover:text-foreground"
                     )}
                   >
                     Personalizado
@@ -2548,7 +2551,7 @@ const Costos = () => {
                     onCheckedChange={setMostrarCostoKg}
                     className="data-[state=checked]:bg-[#4a3e39]"
                   />
-                  <span className="text-xs font-medium text-[#4a3e39]">
+                  <span className="text-xs font-medium text-[#4a3e39] dark:text-foreground">
                     Mostrar Costo / Kg
                   </span>
                 </div>
@@ -2562,19 +2565,19 @@ const Costos = () => {
                   data={historicalChartData}
                   margin={{ top: 20, right: mostrarCostoKg ? 35 : 15, left: 15, bottom: 20 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eae5dd" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.5} />
                   <XAxis
                     dataKey="year"
-                    axisLine={{ stroke: "#d5cdc4" }}
+                    axisLine={{ stroke: "hsl(var(--border))" }}
                     tickLine={false}
-                    tick={{ fill: "#8c7b70", fontSize: 11 }}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                     dy={8}
                   />
                   <YAxis
                     yAxisId="left"
-                    axisLine={{ stroke: "#d5cdc4" }}
+                    axisLine={{ stroke: "hsl(var(--border))" }}
                     tickLine={false}
-                    tick={{ fill: "#8c7b70", fontSize: 11 }}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                     tickFormatter={(val) => {
                       if (val === 0) return "$0";
                       return `$${val.toLocaleString("es-AR")}`;
@@ -2584,9 +2587,9 @@ const Costos = () => {
                     <YAxis
                       yAxisId="right"
                       orientation="right"
-                      axisLine={{ stroke: "#d5cdc4" }}
+                      axisLine={{ stroke: "hsl(var(--border))" }}
                       tickLine={false}
-                      tick={{ fill: "#8c7b70", fontSize: 11 }}
+                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                       tickFormatter={(val) => `$${val.toFixed(2)}`}
                       unit=" USD/Kg"
                       dx={8}
@@ -2601,11 +2604,12 @@ const Costos = () => {
                     }}
                     labelFormatter={(label) => `Año: ${label}`}
                     contentStyle={{
-                      backgroundColor: "#ffffff",
+                      backgroundColor: "hsl(var(--popover))",
+                      color: "hsl(var(--popover-foreground))",
                       borderRadius: "12px",
-                      border: "1px solid #ede8e1",
+                      border: "1px solid hsl(var(--border))",
                       fontSize: "12px",
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
                     }}
                   />
                   <Bar
@@ -2633,7 +2637,7 @@ const Costos = () => {
             </div>
 
             {/* Leyenda personalizada al pie del gráfico (como Screenshot 2) */}
-            <div className="flex items-center justify-center gap-6 mt-4 pt-2 text-xs font-medium text-stone-600">
+            <div className="flex items-center justify-center gap-6 mt-4 pt-2 text-xs font-medium text-stone-600 dark:text-muted-foreground">
               <div className="flex items-center gap-2">
                 <span
                   className="w-3 h-3 rounded-xs inline-block"
@@ -2644,9 +2648,9 @@ const Costos = () => {
               {mostrarCostoKg && (
                 <div className="flex items-center gap-2">
                   <span className="flex items-center text-[#e07340]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#e07340] inline-block border-2 border-white shadow-2xs"></span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#e07340] inline-block border-2 border-white dark:border-card shadow-2xs"></span>
                     <span className="w-4 h-0.5 bg-[#e07340] inline-block -ml-0.5"></span>
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#e07340] inline-block -ml-0.5 border-2 border-white shadow-2xs"></span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#e07340] inline-block -ml-0.5 border-2 border-white dark:border-card shadow-2xs"></span>
                   </span>
                   <span>{historicalLineLabel}</span>
                 </div>
@@ -2676,7 +2680,7 @@ const Costos = () => {
                             key={year}
                             className={cn(
                               "text-center p-3 font-semibold relative min-w-[100px]",
-                              isHistorical && "bg-slate-50/50",
+                              isHistorical && "bg-slate-50/50 dark:bg-muted/30",
                               isCurrentYear && "border-r-2 border-yellow-500"
                             )}
                           >
@@ -2720,7 +2724,7 @@ const Costos = () => {
                                 className={cn(
                                   "text-center p-3",
                                   amount === 0 ? "text-muted-foreground/30" : "font-semibold text-foreground",
-                                  isHistorical && "bg-slate-50/20"
+                                  isHistorical && "bg-slate-50/20 dark:bg-muted/20"
                                 )}
                               >
                                 ${amount.toLocaleString()}
@@ -2748,7 +2752,7 @@ const Costos = () => {
                             key={year}
                             className={cn(
                               "text-center p-3 font-bold text-foreground",
-                              isHistorical && "bg-slate-50/20"
+                              isHistorical && "bg-slate-50/20 dark:bg-muted/20"
                             )}
                           >
                             ${total.toLocaleString()}
@@ -2770,7 +2774,7 @@ const Costos = () => {
       {activeTab === "comparaciones" && (
         <div className="space-y-6 animate-in fade-in-50 duration-200">
           {/* Header de la Pestaña Comparaciones (Análisis Histórico Transversal por Edad) */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-stone-200/60 pb-3">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-stone-200/60 dark:border-border pb-3">
             <div>
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
@@ -2783,10 +2787,10 @@ const Costos = () => {
               </h2>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <div className="text-xs text-[#8f827a] bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200">
+              <div className="text-xs text-[#8f827a] dark:text-muted-foreground bg-stone-50 dark:bg-muted/60 px-3 py-1.5 rounded-xl border border-stone-200 dark:border-border">
                 Trayectoria propia: <strong className="text-primary">{cohortAnalysis.monteSummaries.length}</strong> montes ({cohortAnalysis.totalHaYears.toFixed(1)} Has-Año)
               </div>
-              <div className="text-xs text-stone-600 bg-emerald-50/70 text-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-200 flex items-center gap-1.5 font-medium">
+              <div className="text-xs text-stone-600 dark:text-muted-foreground bg-emerald-50/70 text-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-200 flex items-center gap-1.5 font-medium">
                 {benchmarkLoading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
                 ) : (
@@ -2802,8 +2806,8 @@ const Costos = () => {
           </div>
 
           {/* Bloque 1: Card de Selección de Rango de Edad de Montes */}
-          <div className="bg-white rounded-2xl border border-stone-200/60 p-5 md:p-6 shadow-md space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
+          <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 md:p-6 shadow-md space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 dark:border-border/60 pb-4">
               <div>
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
@@ -2813,7 +2817,7 @@ const Costos = () => {
                     Filtro por Edad de los Montes
                   </h3>
                 </div>
-                <p className="text-xs sm:text-sm text-[#8f827a] mt-1">
+                <p className="text-xs sm:text-sm text-[#8f827a] dark:text-muted-foreground mt-1">
                   Evalúa lo que te cuesta producir en montes de esta edad (en cualquier campaña en que tus árboles hayan transitado por esa etapa) frente a la media de otros productores en idéntica etapa etaria.
                 </p>
               </div>
@@ -2822,7 +2826,7 @@ const Costos = () => {
               {ageRangePreset !== "9-11" && (
                 <button
                   onClick={() => setAgeRangePreset("9-11")}
-                  className="text-xs font-semibold text-[#8c735d] hover:text-[#524135] underline underline-offset-2 self-start sm:self-auto cursor-pointer"
+                  className="text-xs font-semibold text-[#8c735d] dark:text-muted-foreground hover:text-[#524135] underline underline-offset-2 self-start sm:self-auto cursor-pointer"
                 >
                   Restablecer a 9 a 11 años
                 </button>
@@ -2845,7 +2849,7 @@ const Costos = () => {
                       "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border flex items-center gap-2 cursor-pointer shadow-2xs",
                       isActive
                         ? "bg-[#4a3e39] text-white border-[#4a3e39] shadow-xs"
-                        : "bg-white text-[#4a3e39] border-stone-200/80 hover:bg-stone-50 hover:border-stone-300"
+                        : "bg-card text-[#4a3e39] dark:text-foreground border-stone-200/80 dark:border-border hover:bg-stone-50 dark:bg-muted/60 hover:border-stone-300 dark:border-border"
                     )}
                   >
                     <span className="font-semibold">{preset.label}</span>
@@ -2853,8 +2857,8 @@ const Costos = () => {
                       className={cn(
                         "text-[10px] px-1.5 py-0.5 rounded-md font-normal",
                         isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-stone-100 text-[#8f827a]"
+                          ? "bg-card/20 text-white"
+                          : "bg-stone-100 dark:bg-muted text-[#8f827a] dark:text-muted-foreground"
                       )}
                     >
                       {preset.badge}
@@ -2866,14 +2870,14 @@ const Costos = () => {
 
             {/* Selector de Rango Personalizado si se selecciona "custom" */}
             {ageRangePreset === "custom" && (
-              <div className="pt-2 pb-1 border-t border-stone-100 flex flex-wrap items-center gap-4 animate-in fade-in-50 duration-150">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#4a3e39]">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-stone-500" />
+              <div className="pt-2 pb-1 border-t border-stone-100 dark:border-border/60 flex flex-wrap items-center gap-4 animate-in fade-in-50 duration-150">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#4a3e39] dark:text-foreground">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-stone-500 dark:text-muted-foreground" />
                   <span>Definir rango personalizado:</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="relative">
-                    <label className="text-[10px] text-[#8f827a] font-medium block mb-0.5">
+                    <label className="text-[10px] text-[#8f827a] dark:text-muted-foreground font-medium block mb-0.5">
                       Edad Mínima (años)
                     </label>
                     <input
@@ -2882,12 +2886,12 @@ const Costos = () => {
                       max={40}
                       value={customMinAge}
                       onChange={(e) => setCustomMinAge(Math.max(1, Number(e.target.value)))}
-                      className="w-24 px-3 py-1.5 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
+                      className="w-24 px-3 py-1.5 bg-card border border-stone-200 dark:border-border rounded-xl text-xs font-semibold text-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
                     />
                   </div>
-                  <span className="text-[#8f827a] text-sm self-end pb-2 font-bold">—</span>
+                  <span className="text-[#8f827a] dark:text-muted-foreground text-sm self-end pb-2 font-bold">—</span>
                   <div className="relative">
-                    <label className="text-[10px] text-[#8f827a] font-medium block mb-0.5">
+                    <label className="text-[10px] text-[#8f827a] dark:text-muted-foreground font-medium block mb-0.5">
                       Edad Máxima (años)
                     </label>
                     <input
@@ -2896,7 +2900,7 @@ const Costos = () => {
                       max={40}
                       value={customMaxAge}
                       onChange={(e) => setCustomMaxAge(Math.max(customMinAge, Number(e.target.value)))}
-                      className="w-24 px-3 py-1.5 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
+                      className="w-24 px-3 py-1.5 bg-card border border-stone-200 dark:border-border rounded-xl text-xs font-semibold text-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
                     />
                   </div>
                 </div>
@@ -2905,7 +2909,7 @@ const Costos = () => {
 
             {/* Banner de Montes Coincidentes a lo largo de las campañas */}
             {cohortAnalysis.totalHaYears > 0 ? (
-              <div className="bg-[#f8f5ee] border border-[#e8dfcf] rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs sm:text-sm">
+              <div className="bg-[#f8f5ee] dark:bg-muted/50 border border-[#e8dfcf] dark:border-border rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs sm:text-sm">
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-primary flex items-center gap-1.5">
@@ -2916,10 +2920,10 @@ const Costos = () => {
                       {cohortAnalysis.monteSummaries.map((m) => (
                         <span
                           key={m.monteId}
-                          className="bg-white/90 border border-[#ded5c5] px-2 py-0.5 rounded-lg text-xs font-medium text-[#4a3e39] shadow-2xs"
+                          className="bg-card/90 border border-[#ded5c5] dark:border-border px-2 py-0.5 rounded-lg text-xs font-medium text-[#4a3e39] dark:text-foreground shadow-2xs"
                         >
                           {m.monteName}{" "}
-                          <span className="text-[#8f827a]">
+                          <span className="text-[#8f827a] dark:text-muted-foreground">
                             ({m.minAge === m.maxAge ? `${m.minAge} años` : `${m.minAge} a ${m.maxAge} años`} ·{" "}
                             {m.startYear === m.endYear ? `Campaña ${m.startYear}` : `Campañas ${m.startYear}-${m.endYear}`} ·{" "}
                             {formatDecimal(m.hectareas, 1)} ha)
@@ -2930,7 +2934,7 @@ const Costos = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs font-medium text-[#5c4a3f] shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-[#e8dfcf]">
+                <div className="flex items-center gap-4 text-xs font-medium text-[#5c4a3f] dark:text-foreground shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-[#e8dfcf] dark:border-border">
                   <div>
                     Muestra evaluada: <strong className="text-primary">{formatDecimal(cohortAnalysis.totalHaYears, 1)} ha-año</strong>
                   </div>
@@ -2957,9 +2961,9 @@ const Costos = () => {
           {/* Bloque 2: Fila de 4 Tarjetas KPI Comparativas */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
             {/* Card 1: Costo / Ha Medio Anual */}
-            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between">
+            <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 shadow-md flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between text-xs font-medium text-[#8f827a]">
+                <div className="flex items-center justify-between text-xs font-medium text-[#8f827a] dark:text-muted-foreground">
                   <span>Costo / Ha Medio Anual</span>
                   <span className="text-[11px] text-stone-400">USD / Ha / Año</span>
                 </div>
@@ -2967,18 +2971,18 @@ const Costos = () => {
                   ${Math.round(producerTotalCostHa).toLocaleString("es-AR")}
                 </div>
               </div>
-              <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-                <div className="text-xs text-[#8f827a]">
-                  Media otros: <span className="font-semibold text-[#4a3e39]">${Math.round(benchmarkData.totalCostosHa).toLocaleString("es-AR")}</span>
+              <div className="mt-4 pt-3 border-t border-stone-100 dark:border-border/60 flex items-center justify-between gap-2">
+                <div className="text-xs text-[#8f827a] dark:text-muted-foreground">
+                  Media otros: <span className="font-semibold text-[#4a3e39] dark:text-foreground">${Math.round(benchmarkData.totalCostosHa).toLocaleString("es-AR")}</span>
                 </div>
                 {renderComparisonBadge(diffTotalHa, diffTotalHaPercent, false)}
               </div>
             </div>
 
             {/* Card 2: Costo / Kg Medio */}
-            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between">
+            <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 shadow-md flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between text-xs font-medium text-[#8f827a]">
+                <div className="flex items-center justify-between text-xs font-medium text-[#8f827a] dark:text-muted-foreground">
                   <span>Costo / Kg Medio</span>
                   <span className="text-[11px] text-stone-400">USD / Kilo</span>
                 </div>
@@ -2990,9 +2994,9 @@ const Costos = () => {
                   )}
                 </div>
               </div>
-              <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-                <div className="text-xs text-[#8f827a]">
-                  Media otros: <span className="font-semibold text-[#4a3e39]">{benchmarkData.totalCostosKg > 0 ? `$${formatDecimal(benchmarkData.totalCostosKg, 2)}` : "—"}</span>
+              <div className="mt-4 pt-3 border-t border-stone-100 dark:border-border/60 flex items-center justify-between gap-2">
+                <div className="text-xs text-[#8f827a] dark:text-muted-foreground">
+                  Media otros: <span className="font-semibold text-[#4a3e39] dark:text-foreground">{benchmarkData.totalCostosKg > 0 ? `$${formatDecimal(benchmarkData.totalCostosKg, 2)}` : "—"}</span>
                 </div>
                 {cohortAnalysis.totalKilosInBracket > 0 && benchmarkData.totalCostosKg > 0 ? (
                   renderComparisonBadge(diffTotalKg, diffTotalKgPercent, false)
@@ -3003,29 +3007,29 @@ const Costos = () => {
             </div>
 
             {/* Card 3: Rendimiento Medio Anual */}
-            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between">
+            <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 shadow-md flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between text-xs font-medium text-[#8f827a]">
+                <div className="flex items-center justify-between text-xs font-medium text-[#8f827a] dark:text-muted-foreground">
                   <span>Rendimiento Medio Anual</span>
                   <span className="text-[11px] text-stone-400">Kg / Ha / Año</span>
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-primary mt-2">
                   {Math.round(producerRendimiento).toLocaleString("es-AR")}{" "}
-                  <span className="text-sm font-medium text-[#8f827a]">kg/ha</span>
+                  <span className="text-sm font-medium text-[#8f827a] dark:text-muted-foreground">kg/ha</span>
                 </div>
               </div>
-              <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-                <div className="text-xs text-[#8f827a]">
-                  Media otros: <span className="font-semibold text-[#4a3e39]">{benchmarkData.kilosPorHa.toLocaleString("es-AR")} kg/ha</span>
+              <div className="mt-4 pt-3 border-t border-stone-100 dark:border-border/60 flex items-center justify-between gap-2">
+                <div className="text-xs text-[#8f827a] dark:text-muted-foreground">
+                  Media otros: <span className="font-semibold text-[#4a3e39] dark:text-foreground">{benchmarkData.kilosPorHa.toLocaleString("es-AR")} kg/ha</span>
                 </div>
                 {renderComparisonBadge(diffRendimiento, diffRendimientoPercent, true)}
               </div>
             </div>
 
             {/* Card 4: Diagnóstico de Competitividad */}
-            <div className="bg-white rounded-2xl border border-stone-200/60 p-5 shadow-md flex flex-col justify-between">
+            <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-5 shadow-md flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between text-xs font-medium text-[#8f827a]">
+                <div className="flex items-center justify-between text-xs font-medium text-[#8f827a] dark:text-muted-foreground">
                   <span>Índice en esta etapa</span>
                   <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                 </div>
@@ -3048,7 +3052,7 @@ const Costos = () => {
                   )}
                 </div>
               </div>
-              <p className="mt-3 text-xs text-[#8f827a] leading-relaxed border-t border-stone-100 pt-2.5">
+              <p className="mt-3 text-xs text-[#8f827a] dark:text-muted-foreground leading-relaxed border-t border-stone-100 dark:border-border/60 pt-2.5">
                 {diffTotalHa <= 0
                   ? `Tus costos anuales en esta etapa etaria son un ${Math.abs(diffTotalHaPercent || 0).toFixed(1)}% más bajos que la media de otros productores.`
                   : `Tus costos anuales en esta etapa etaria se sitúan un ${(diffTotalHaPercent || 0).toFixed(1)}% por encima de la media de otros productores.`}
@@ -3057,26 +3061,26 @@ const Costos = () => {
           </div>
 
           {/* Bloque 3: Gráfico Comparativo de Barras Agrupadas */}
-          <div className="bg-white rounded-2xl border border-stone-200/60 p-6 shadow-md">
+          <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-6 shadow-md">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-primary">
                   Comparativa de Rubros (Costo Medio Anual en esta Etapa)
                 </h3>
-                <p className="text-xs text-[#8f827a] mt-0.5">
+                <p className="text-xs text-[#8f827a] dark:text-muted-foreground mt-0.5">
                   Estrato: <span className="font-semibold text-primary">{effectiveAgeRange.label}</span> · {benchmarkData.description}
                 </p>
               </div>
 
               {/* Selector Toggle: USD/Ha o USD/Kg */}
-              <div className="inline-flex p-1 bg-stone-100 rounded-xl border border-stone-200 text-xs shadow-2xs">
+              <div className="inline-flex p-1 bg-stone-100 dark:bg-muted rounded-xl border border-stone-200 dark:border-border text-xs shadow-2xs">
                 <button
                   onClick={() => setComparisonMetric("ha")}
                   className={cn(
                     "px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer",
                     comparisonMetric === "ha"
                       ? "bg-[#4a3e39] text-white shadow-xs"
-                      : "text-stone-600 hover:text-stone-900"
+                      : "text-stone-600 dark:text-muted-foreground hover:text-stone-900"
                   )}
                 >
                   USD / Ha / Año
@@ -3087,7 +3091,7 @@ const Costos = () => {
                     "px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer",
                     comparisonMetric === "kg"
                       ? "bg-[#4a3e39] text-white shadow-xs"
-                      : "text-stone-600 hover:text-stone-900"
+                      : "text-stone-600 dark:text-muted-foreground hover:text-stone-900"
                   )}
                 >
                   USD / Kilo
@@ -3102,17 +3106,17 @@ const Costos = () => {
                   data={comparisonChartData}
                   margin={{ top: 15, right: 20, left: 10, bottom: 25 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ede8e1" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.5} />
                   <XAxis
                     dataKey="name"
-                    tick={{ fill: "#8c7b70", fontSize: 11 }}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                     angle={-15}
                     textAnchor="end"
                     interval={0}
                     height={45}
                   />
                   <YAxis
-                    tick={{ fill: "#8c7b70", fontSize: 11 }}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                     tickFormatter={(val) =>
                       comparisonMetric === "ha" ? `$${val.toLocaleString("es-AR")}` : `$${val.toFixed(2)}`
                     }
@@ -3125,23 +3129,24 @@ const Costos = () => {
                       name,
                     ]}
                     contentStyle={{
-                      backgroundColor: "#ffffff",
+                      backgroundColor: "hsl(var(--popover))",
+                      color: "hsl(var(--popover-foreground))",
                       borderRadius: "12px",
-                      border: "1px solid #ede8e1",
+                      border: "1px solid hsl(var(--border))",
                       fontSize: "12px",
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
                     }}
                   />
                   <Legend wrapperStyle={{ paddingTop: "10px", fontSize: "12px" }} />
                   <Bar
                     dataKey="Mi Finca"
-                    fill="#ba995c"
+                    fill="#a37764"
                     radius={[4, 4, 0, 0]}
                     name="Mi Finca (Media en esta etapa)"
                   />
                   <Bar
                     dataKey="Media Otros"
-                    fill="#94a3b8"
+                    fill="#baab92"
                     radius={[4, 4, 0, 0]}
                     name="Media Otros Productores"
                   />
@@ -3151,12 +3156,12 @@ const Costos = () => {
           </div>
 
           {/* Bloque 4: Tabla Detallada Comparativa por Rubro */}
-          <div className="bg-white rounded-2xl border border-stone-200/60 p-6 shadow-md">
+          <div className="bg-card rounded-2xl border border-stone-200/60 dark:border-border p-6 shadow-md">
             <div className="mb-4">
               <h3 className="text-base sm:text-lg font-bold text-primary">
                 Detalle Comparativo por Rubro (Promedio en esta Etapa de Edad)
               </h3>
-              <p className="text-xs text-[#8f827a] mt-0.5">
+              <p className="text-xs text-[#8f827a] dark:text-muted-foreground mt-0.5">
                 Comparativa transversal de costos anuales por hectárea y por kilo para cada rubro frente a la media de otros productores para {effectiveAgeRange.label}.
               </p>
             </div>
@@ -3164,8 +3169,8 @@ const Costos = () => {
             <div className="w-full overflow-x-auto pb-1">
               <table className="w-full min-w-[750px] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[#e8e2d9] text-xs font-semibold text-[#8f827a] uppercase tracking-wider bg-stone-50/50">
-                    <th className="sticky left-0 z-[5] bg-stone-50/95 py-3 text-left pl-3 shadow-[1px_0_0_0_#e8e2d9]">
+                  <tr className="border-b border-[#e8e2d9] dark:border-border text-xs font-semibold text-[#8f827a] dark:text-muted-foreground uppercase tracking-wider bg-stone-50/50 dark:bg-muted/50">
+                    <th className="sticky left-0 z-[5] bg-stone-50/95 dark:bg-muted/95 py-3 text-left pl-3 shadow-[1px_0_0_0_#e8e2d9] dark:shadow-[1px_0_0_0_hsl(var(--border))]">
                       Rubro / Categoría
                     </th>
                     <th className="py-3 text-right pr-4">Mi Costo / Ha / Año</th>
@@ -3176,7 +3181,7 @@ const Costos = () => {
                     <th className="py-3 text-right pr-3">Diferencia Kg</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f0eae1]">
+                <tbody className="divide-y divide-[#f0eae1] dark:divide-border/60">
                   {comparisonList.map((item) => {
                     const categoryConfig = CATEGORIES_CONFIG[item.key];
                     const IconComponent = categoryConfig?.icon || MoreHorizontal;
@@ -3185,9 +3190,9 @@ const Costos = () => {
                     return (
                       <tr
                         key={item.key}
-                        className="hover:bg-[#faf8f5] transition-colors"
+                        className="hover:bg-[#faf8f5] dark:bg-muted/50 transition-colors"
                       >
-                        <td className="sticky left-0 z-[5] bg-white py-3.5 pl-3 shadow-[1px_0_0_0_#f0eae1]">
+                        <td className="sticky left-0 z-[5] bg-card py-3.5 pl-3 shadow-[1px_0_0_0_#f0eae1]">
                           <div className="flex items-center gap-2">
                             <IconComponent
                               className="w-4 h-4 shrink-0"
@@ -3201,7 +3206,7 @@ const Costos = () => {
                         <td className="py-3.5 text-right font-semibold text-primary pr-4 whitespace-nowrap">
                           ${formatDecimal(item.producerCostHa, 2)}
                         </td>
-                        <td className="py-3.5 text-right text-stone-600 pr-4 whitespace-nowrap">
+                        <td className="py-3.5 text-right text-stone-600 dark:text-muted-foreground pr-4 whitespace-nowrap">
                           ${formatDecimal(item.benchmarkCostHa, 2)}
                         </td>
                         <td className="py-3.5 text-right pr-4 whitespace-nowrap">
@@ -3216,7 +3221,7 @@ const Costos = () => {
                             <span className="text-stone-300 font-normal">—</span>
                           )}
                         </td>
-                        <td className="py-3.5 text-right text-stone-600 pr-4 whitespace-nowrap">
+                        <td className="py-3.5 text-right text-stone-600 dark:text-muted-foreground pr-4 whitespace-nowrap">
                           {item.benchmarkCostKg > 0 ? (
                             `$${formatDecimal(item.benchmarkCostKg, 2)}`
                           ) : (
@@ -3237,14 +3242,14 @@ const Costos = () => {
                   })}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-[#e8e2d9] bg-[#faf8f5]/80 font-semibold text-xs text-[#2b2623]">
-                    <td className="sticky left-0 z-[5] bg-[#faf8f5] py-3.5 pl-3 font-bold text-sm text-primary shadow-[1px_0_0_0_#e8e2d9]">
+                  <tr className="border-t-2 border-[#e8e2d9] dark:border-border bg-[#faf8f5]/80 dark:bg-muted/60 font-semibold text-xs text-[#2b2623] dark:text-foreground">
+                    <td className="sticky left-0 z-[5] bg-[#faf8f5] dark:bg-muted/50 py-3.5 pl-3 font-bold text-sm text-primary shadow-[1px_0_0_0_#e8e2d9] dark:shadow-[1px_0_0_0_hsl(var(--border))]">
                       Total U$D Medio Anual
                     </td>
                     <td className="py-3.5 text-right font-bold text-sm text-primary pr-4 whitespace-nowrap">
                       ${formatDecimal(producerTotalCostHa, 2)}
                     </td>
-                    <td className="py-3.5 text-right font-bold text-sm text-stone-700 pr-4 whitespace-nowrap">
+                    <td className="py-3.5 text-right font-bold text-sm text-stone-700 dark:text-foreground pr-4 whitespace-nowrap">
                       ${formatDecimal(benchmarkData.totalCostosHa, 2)}
                     </td>
                     <td className="py-3.5 text-right pr-4 whitespace-nowrap">
@@ -3259,7 +3264,7 @@ const Costos = () => {
                         <span className="text-stone-400 font-normal">—</span>
                       )}
                     </td>
-                    <td className="py-3.5 text-right font-bold text-sm text-stone-700 pr-4 whitespace-nowrap">
+                    <td className="py-3.5 text-right font-bold text-sm text-stone-700 dark:text-foreground pr-4 whitespace-nowrap">
                       {benchmarkData.totalCostosKg > 0 ? (
                         `$${formatDecimal(benchmarkData.totalCostosKg, 2)}`
                       ) : (
@@ -3287,22 +3292,22 @@ const Costos = () => {
       {/* MODAL: INTERVALO DE AÑOS (Screenshot 3)                  */}
       {/* ========================================================= */}
       <Dialog open={intervalModalOpen} onOpenChange={setIntervalModalOpen}>
-        <DialogContent className="max-w-md bg-white rounded-3xl p-6 sm:p-7 border-none shadow-xl">
+        <DialogContent className="max-w-md bg-card rounded-3xl p-6 sm:p-7 border-none shadow-xl">
           <DialogHeader className="flex flex-row items-center justify-between pb-2">
-            <DialogTitle className="text-xl font-bold text-[#2b2623]">
+            <DialogTitle className="text-xl font-bold text-[#2b2623] dark:text-foreground">
               Intervalo de años
             </DialogTitle>
           </DialogHeader>
 
           {/* Subtabs del modal: Filtrar | Comparar */}
-          <div className="flex border-b border-[#e5dfd7] text-sm font-semibold mb-6">
+          <div className="flex border-b border-[#e5dfd7] dark:border-border text-sm font-semibold mb-6">
             <button
               onClick={() => setModalTab("filtrar")}
               className={cn(
                 "pb-2 px-2 transition-all cursor-pointer",
                 modalTab === "filtrar"
-                  ? "border-b-2 border-[#54443e] text-[#54443e]"
-                  : "text-stone-400 hover:text-stone-600"
+                  ? "border-b-2 border-[#54443e] text-[#54443e] dark:text-foreground"
+                  : "text-stone-400 hover:text-stone-600 dark:text-muted-foreground"
               )}
             >
               Filtrar
@@ -3312,8 +3317,8 @@ const Costos = () => {
               className={cn(
                 "pb-2 px-4 transition-all cursor-pointer",
                 modalTab === "comparar"
-                  ? "border-b-2 border-[#54443e] text-[#54443e]"
-                  : "text-stone-400 hover:text-stone-600"
+                  ? "border-b-2 border-[#54443e] text-[#54443e] dark:text-foreground"
+                  : "text-stone-400 hover:text-stone-600 dark:text-muted-foreground"
               )}
             >
               Comparar
@@ -3327,26 +3332,26 @@ const Costos = () => {
               onValueChange={(val: any) => setModalRadioOption(val)}
               className="space-y-3"
             >
-              <label className="flex items-center gap-3 cursor-pointer text-sm font-medium text-[#2b2623]">
+              <label className="flex items-center gap-3 cursor-pointer text-sm font-medium text-[#2b2623] dark:text-foreground">
                 <RadioGroupItem
                   value="last3"
-                  className="border-stone-400 text-[#4a3e39] focus:ring-[#4a3e39]"
+                  className="border-stone-400 text-[#4a3e39] dark:text-foreground focus:ring-[#4a3e39]"
                 />
                 <span>Últimos 3 años</span>
               </label>
 
-              <label className="flex items-center gap-3 cursor-pointer text-sm font-medium text-[#2b2623]">
+              <label className="flex items-center gap-3 cursor-pointer text-sm font-medium text-[#2b2623] dark:text-foreground">
                 <RadioGroupItem
                   value="last5"
-                  className="border-stone-400 text-[#4a3e39] focus:ring-[#4a3e39]"
+                  className="border-stone-400 text-[#4a3e39] dark:text-foreground focus:ring-[#4a3e39]"
                 />
                 <span>Últimos 5 años</span>
               </label>
 
-              <label className="flex items-center gap-3 cursor-pointer text-sm font-medium text-[#2b2623]">
+              <label className="flex items-center gap-3 cursor-pointer text-sm font-medium text-[#2b2623] dark:text-foreground">
                 <RadioGroupItem
                   value="custom"
-                  className="border-stone-400 text-[#4a3e39] focus:ring-[#4a3e39]"
+                  className="border-stone-400 text-[#4a3e39] dark:text-foreground focus:ring-[#4a3e39]"
                 />
                 <span>Personalizado</span>
               </label>
@@ -3356,13 +3361,13 @@ const Costos = () => {
             {modalRadioOption === "custom" && (
               <div className="pt-2 pl-7 flex items-center gap-3 animate-in fade-in-50 duration-150">
                 <div className="flex-1 relative">
-                  <label className="absolute -top-2 left-3 bg-white px-1 text-[11px] font-medium text-[#8f827a]">
+                  <label className="absolute -top-2 left-3 bg-card px-1 text-[11px] font-medium text-[#8f827a] dark:text-muted-foreground">
                     Año de inicio
                   </label>
                   <select
                     value={customStartYear}
                     onChange={(e) => setCustomStartYear(Number(e.target.value))}
-                    className="w-full bg-white border border-[#c8d6e5] text-[#2b2623] text-sm font-medium rounded-xl px-3 py-2.5 appearance-none focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
+                    className="w-full bg-card border border-[#c8d6e5] dark:border-border text-[#2b2623] dark:text-foreground text-sm font-medium rounded-xl px-3 py-2.5 appearance-none focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
                   >
                     {allHistoricalYears.map((yr) => (
                       <option key={`start-${yr}`} value={yr}>
@@ -3370,19 +3375,19 @@ const Costos = () => {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-stone-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-stone-500 dark:text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
-                <span className="text-[#8f827a] font-semibold text-base">—</span>
+                <span className="text-[#8f827a] dark:text-muted-foreground font-semibold text-base">—</span>
 
                 <div className="flex-1 relative">
-                  <label className="absolute -top-2 left-3 bg-white px-1 text-[11px] font-medium text-[#8f827a]">
+                  <label className="absolute -top-2 left-3 bg-card px-1 text-[11px] font-medium text-[#8f827a] dark:text-muted-foreground">
                     Año de finalización
                   </label>
                   <select
                     value={customEndYear}
                     onChange={(e) => setCustomEndYear(Number(e.target.value))}
-                    className="w-full bg-white border border-[#c8d6e5] text-[#2b2623] text-sm font-medium rounded-xl px-3 py-2.5 appearance-none focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
+                    className="w-full bg-card border border-[#c8d6e5] dark:border-border text-[#2b2623] dark:text-foreground text-sm font-medium rounded-xl px-3 py-2.5 appearance-none focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
                   >
                     {allHistoricalYears.map((yr) => (
                       <option key={`end-${yr}`} value={yr}>
@@ -3390,25 +3395,25 @@ const Costos = () => {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-stone-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-stone-500 dark:text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
             )}
           </div>
 
-          <hr className="border-t border-[#ede7df] my-6" />
+          <hr className="border-t border-[#ede7df] dark:border-border my-6" />
 
           {/* Botones del footer del modal */}
           <div className="flex items-center justify-end gap-4">
             <button
               onClick={() => setIntervalModalOpen(false)}
-              className="text-sm font-semibold text-[#54443e] hover:text-[#2b2623] transition-colors px-3 py-2 cursor-pointer"
+              className="text-sm font-semibold text-[#54443e] dark:text-foreground hover:text-[#2b2623] dark:text-foreground transition-colors px-3 py-2 cursor-pointer"
             >
               Cancelar
             </button>
             <Button
               onClick={handleApplyIntervalModal}
-              className="bg-[#4a3e39] hover:bg-[#3d322d] text-white rounded-full px-7 py-2 font-medium text-sm shadow-xs transition-colors"
+              className="bg-[#4a3e39] hover:bg-[#3d322d] text-white dark:bg-primary dark:hover:bg-primary/90 dark:text-primary-foreground rounded-full px-7 py-2 font-medium text-sm shadow-xs transition-colors"
             >
               Aplicar
             </Button>
@@ -3430,15 +3435,15 @@ const Costos = () => {
 
       {/* Diálogo para confirmar eliminación de costo */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="bg-white rounded-2xl">
+        <AlertDialogContent className="bg-card rounded-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-[#2b2623]">¿Eliminar este costo?</AlertDialogTitle>
-            <AlertDialogDescription className="text-stone-500">
+            <AlertDialogTitle className="text-[#2b2623] dark:text-foreground">¿Eliminar este costo?</AlertDialogTitle>
+            <AlertDialogDescription className="text-stone-500 dark:text-muted-foreground">
               Se eliminará permanentemente el registro de costo seleccionado.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl border-stone-200">Cancelar</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl border-stone-200 dark:border-border">Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-red-600 hover:bg-red-700 text-white rounded-xl"

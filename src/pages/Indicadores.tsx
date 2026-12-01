@@ -1558,23 +1558,23 @@ function GraficosComparativosComponent({ data }: { data: ChartItem[] }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Gráfico 1: Costo por Kilo vs Productor */}
-      <Card className="border shadow-xs">
-        <div className="p-4 border-b">
-          <h3 className="text-base font-semibold text-foreground">Costo por Kilo (USD/Kg)</h3>
-          <p className="text-xs text-muted-foreground">Comparativa de eficiencia de costo unitario por productor</p>
+      <Card>
+        <div className="p-5 border-b border-border/60">
+          <h3 className="text-base md:text-lg font-bold text-primary">Costo por Kilo (USD/Kg)</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Comparativa de eficiencia de costo unitario por productor</p>
         </div>
-        <CardContent className="p-4">
+        <CardContent className="p-5">
           <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                <XAxis dataKey="name" fontSize={11} angle={-15} textAnchor="end" />
-                <YAxis fontSize={11} tickFormatter={(val) => `$${val}`} />
+                <CartesianGrid strokeDasharray="3 3" opacity={0.3} stroke="hsl(var(--border))" />
+                <XAxis dataKey="name" fontSize={11} angle={-15} textAnchor="end" tick={{ fill: "hsl(var(--muted-foreground))" }} />
+                <YAxis fontSize={11} tickFormatter={(val) => `$${val}`} tick={{ fill: "hsl(var(--muted-foreground))" }} />
                 <Tooltip
                   formatter={(val) => [`$ ${Number(val ?? 0).toFixed(2)} USD/Kg`, "Costo/Kg"]}
-                  contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
+                  contentStyle={{ backgroundColor: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', borderColor: 'hsl(var(--border))', borderRadius: '12px', fontSize: '12px' }}
                 />
-                <Bar dataKey="costoPorKg" fill="#d97706" radius={[4, 4, 0, 0]} name="USD/Kg" />
+                <Bar dataKey="costoPorKg" fill="#a37764" radius={[6, 6, 0, 0]} name="USD/Kg" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -1582,23 +1582,23 @@ function GraficosComparativosComponent({ data }: { data: ChartItem[] }) {
       </Card>
 
       {/* Gráfico 2: Costo por Hectárea vs Rendimiento */}
-      <Card className="border shadow-xs">
-        <div className="p-4 border-b">
-          <h3 className="text-base font-semibold text-foreground">Rendimiento (Kg/Ha)</h3>
-          <p className="text-xs text-muted-foreground">Volumen cosechado por hectárea productiva</p>
+      <Card>
+        <div className="p-5 border-b border-border/60">
+          <h3 className="text-base md:text-lg font-bold text-primary">Rendimiento (Kg/Ha)</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Volumen cosechado por hectárea productiva</p>
         </div>
-        <CardContent className="p-4">
+        <CardContent className="p-5">
           <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                <XAxis dataKey="name" fontSize={11} angle={-15} textAnchor="end" />
-                <YAxis fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" opacity={0.3} stroke="hsl(var(--border))" />
+                <XAxis dataKey="name" fontSize={11} angle={-15} textAnchor="end" tick={{ fill: "hsl(var(--muted-foreground))" }} />
+                <YAxis fontSize={11} tick={{ fill: "hsl(var(--muted-foreground))" }} />
                 <Tooltip
                   formatter={(val) => [`${Number(val ?? 0).toLocaleString()} Kg/Ha`, "Rendimiento"]}
-                  contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
+                  contentStyle={{ backgroundColor: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', borderColor: 'hsl(var(--border))', borderRadius: '12px', fontSize: '12px' }}
                 />
-                <Bar dataKey="rendimientoKgHa" fill="#059669" radius={[4, 4, 0, 0]} name="Kg/Ha" />
+                <Bar dataKey="rendimientoKgHa" fill="#baab92" radius={[6, 6, 0, 0]} name="Kg/Ha" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -1606,30 +1606,30 @@ function GraficosComparativosComponent({ data }: { data: ChartItem[] }) {
       </Card>
 
       {/* Gráfico 3: Estructura de Costos por Productor (Mano de Obra vs Insumos vs Otros) */}
-      <Card className="border shadow-xs lg:col-span-2">
-        <div className="p-4 border-b">
-          <h3 className="text-base font-semibold text-foreground">Composición de Costos Operativos por Productor (USD)</h3>
-          <p className="text-xs text-muted-foreground">Desglose de los principales rubros de gasto por finca</p>
+      <Card className="lg:col-span-2">
+        <div className="p-5 border-b border-border/60">
+          <h3 className="text-base md:text-lg font-bold text-primary">Composición de Costos Operativos por Productor (USD)</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Desglose de los principales rubros de gasto por finca</p>
         </div>
-        <CardContent className="p-4">
+        <CardContent className="p-5">
           <div className="h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 15, right: 20, left: 0, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                <XAxis dataKey="name" fontSize={12} />
-                <YAxis fontSize={11} tickFormatter={(val) => `$${(val / 1000).toFixed(0)}k`} />
+                <CartesianGrid strokeDasharray="3 3" opacity={0.3} stroke="hsl(var(--border))" />
+                <XAxis dataKey="name" fontSize={12} tick={{ fill: "hsl(var(--muted-foreground))" }} />
+                <YAxis fontSize={11} tickFormatter={(val) => `$${(val / 1000).toFixed(0)}k`} tick={{ fill: "hsl(var(--muted-foreground))" }} />
                 <Tooltip
                   formatter={(val, name) => [`$ ${Number(val ?? 0).toLocaleString()} USD`, String(name ?? "")]}
-                  contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
+                  contentStyle={{ backgroundColor: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', borderColor: 'hsl(var(--border))', borderRadius: '12px', fontSize: '12px' }}
                 />
                 <Legend wrapperStyle={{ paddingTop: 10, fontSize: 12 }} />
-                <Bar dataKey="mObra" stackId="a" fill="#b45309" name="Mano de Obra" />
-                <Bar dataKey="insumos" stackId="a" fill="#0284c7" name="Insumos" />
-                <Bar dataKey="combustible" stackId="a" fill="#eab308" name="Combustible" />
-                <Bar dataKey="cosecha" stackId="a" fill="#10b981" name="Cosecha" />
-                <Bar dataKey="energia" stackId="a" fill="#6366f1" name="Energía" />
-                <Bar dataKey="adm" stackId="a" fill="#ec4899" name="ADM" />
-                <Bar dataKey="mant" stackId="a" fill="#64748b" name="Mantenimiento" />
+                <Bar dataKey="mObra" stackId="a" fill="#a37764" name="Mano de Obra" />
+                <Bar dataKey="insumos" stackId="a" fill="#baab92" name="Insumos" />
+                <Bar dataKey="combustible" stackId="a" fill="#c39e88" name="Combustible" />
+                <Bar dataKey="cosecha" stackId="a" fill="#6b4c42" name="Cosecha" />
+                <Bar dataKey="energia" stackId="a" fill="#c49a6c" name="Energía" />
+                <Bar dataKey="adm" stackId="a" fill="#a28777" name="ADM" />
+                <Bar dataKey="mant" stackId="a" fill="#8a655a" name="Mantenimiento" />
               </BarChart>
             </ResponsiveContainer>
           </div>

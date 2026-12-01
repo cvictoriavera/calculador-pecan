@@ -121,12 +121,12 @@ const Projects = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl ">Mis Proyectos</h1>
-          <p className="text-muted-foreground">Selecciona un proyecto para continuar</p>
+          <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">Mis Proyectos</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">Selecciona un proyecto para continuar</p>
         </div>
-        <Button className="hidden" onClick={() => setCreateProjectModalOpen(true)}>
+        <Button className="hidden rounded-xl" onClick={() => setCreateProjectModalOpen(true)}>
           Nuevo Proyecto
         </Button>
       </div>
@@ -137,7 +137,7 @@ const Projects = () => {
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <CardTitle className="text-xl mb-1">{project.project_name}</CardTitle>
+                  <CardTitle className="mb-1">{project.project_name}</CardTitle>
                   {project.location && (
                     <div className="flex items-center text-sm text-muted-foreground">
                       <MapPin className="h-4 w-4 mr-1" />
@@ -194,7 +194,7 @@ const Projects = () => {
               {(() => {
                 const isLoading = loadingProjects.has(project.id);
                 return (
-                  <Button className="w-full mt-4" disabled={isLoading} onClick={(e) => { e.stopPropagation(); handleSelectProject(project.id); }}>
+                  <Button className="w-full mt-4 rounded-xl font-medium" disabled={isLoading} onClick={(e) => { e.stopPropagation(); handleSelectProject(project.id); }}>
                     {isLoading ? (
                       <>
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>

@@ -338,7 +338,7 @@ export function EvolucionProductiva({ campaigns, montes, isLoading = false }: Ev
                           key={year}
                           className={cn(
                             "text-center p-2 sm:p-3 text-sm font-semibold relative",
-                            isHistorical && "bg-slate-50/50",
+                            isHistorical && "bg-slate-50/50 dark:bg-muted/30",
                             isFuture && "bg-blue-50/30 text-blue-700",
                             isCurrentYear && "border-r-2 border-yellow-500"
                           )}

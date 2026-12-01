@@ -1,12 +1,15 @@
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sun, Moon } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useLocation } from "react-router-dom";
 import { useApp } from "@/contexts/AppContext";
 import { useUiStore } from "@/stores";
 import { useIsLargeScreen } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 interface LayoutProps {
   children: ReactNode;
@@ -15,6 +18,8 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   const { projects, campaigns, currentCampaign, setCurrentCampaign, currentProjectId, montes, isTrialMode } = useApp();
   const { setCurrentCampaign: setStoreCurrentCampaign, setActiveCampaign } = useUiStore();
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const location = useLocation();
   const isGlobalPage = ['/projects', '/resumen-ejecutivo', '/indicadores'].includes(location.pathname);
 
@@ -61,10 +66,9 @@ export function Layout({ children }: LayoutProps) {
         "--sidebar-width-mobile": "18rem",
       } as React.CSSProperties}
     >
-      <div className="min-h-screen flex w-full bg-background">
-        <AppSidebar />
-        <div className="flex-1 flex flex-col transition-all duration-300 ease-in-out">
-          <header className="h-16 flex items-center justify-between px-6 border-none border-border bg-card shadow-sm sticky top-0 z-10">
+      <AppSidebar />
+      <SidebarInset className="bg-background overflow-x-clip transition-all duration-300 ease-in-out md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:shadow-none">
+        <header className="h-16 flex items-center justify-between px-6 border-none bg-card dark:bg-background dark:border-b dark:border-border/50 md:rounded-t-xl">
             <div className="flex items-center gap-4">
               <SidebarTrigger className="text-foreground" />
               
@@ -118,21 +122,51 @@ export function Layout({ children }: LayoutProps) {
                   <p className="font-semibold text-foreground m-0">{totalArea.toFixed(1)} ha</p>
                 </div>
               )}
+
+              {/* Switch de tema Claro / Oscuro */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isDark}
+                aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+                title={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+                onClick={() => setTheme(isDark ? "light" : "dark")}
+                className={cn(
+                  "relative inline-flex h-7 w-[52px] shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  isDark
+                    ? "bg-muted border-border"
+                    : "bg-muted/80 border-border/30"
+                )}
+              >
+                <span
+                  className={cn(
+                    "pointer-events-none flex h-6 w-6 items-center justify-center rounded-full shadow-sm transition-transform duration-200",
+                    isDark
+                      ? "translate-x-6 bg-primary text-primary-foreground"
+                      : "translate-x-0 bg-white text-amber-600"
+                  )}
+                >
+                  {isDark ? (
+                    <Moon className="h-3.5 w-3.5" />
+                  ) : (
+                    <Sun className="h-3.5 w-3.5" />
+                  )}
+                </span>
+              </button>
             </div>
           </header>
           
           {isTrialMode && (
-            <div className="bg-yellow-100 border-b border-yellow-200 px-6 py-2 text-center">
-              <p className="text-yellow-800 text-sm mb-0">
+            <div className="bg-yellow-100 dark:bg-amber-950/50 border-b border-yellow-200 dark:border-amber-800/50 px-6 py-2 text-center">
+              <p className="text-yellow-800 dark:text-amber-200 text-sm mb-0">
                 <strong>Modo Prueba: Los datos de tus proyectos no se guardan permanentemente. Convertite en Socio de la CAPPECAN para acceder a todas las funciones de la herramienta. </strong> <a href="https://forms.gle/hcgwjZAgLoMjATcFA" target="_blank" rel="noopener noreferrer" className="underline font-semibold"><strong>HACE CLIC AQUI</strong></a>
               </p>
             </div>
           )}
-          <main className="flex-1 p-4 sm:p-6 overflow-y-auto overflow-x-hidden w-full max-w-[100vw]">
-            {children}
-          </main>
+        <div className="flex-1 p-4 sm:p-6 w-full">
+          {children}
         </div>
-      </div>
+      </SidebarInset>
     </SidebarProvider>
   );
 }

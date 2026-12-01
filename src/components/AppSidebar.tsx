@@ -109,7 +109,7 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar variant="inset" collapsible="icon">
       <SidebarContent className="flex flex-col h-full bg-sidebar">
         <div className="p-3 border-b border-sidebar-border">
           {open && (

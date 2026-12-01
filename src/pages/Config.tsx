@@ -442,8 +442,8 @@ const Config = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-3xl mb-2">Configuración</h1>
-        <p className="text-muted-foreground">Ajustes generales de la aplicación</p>
+        <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">Configuración</h1>
+        <p className="text-xs sm:text-sm text-muted-foreground mt-1">Ajustes generales de la aplicación</p>
       </div>
 
       {/* CARD 1: INFORMACIÓN DEL PROYECTO */}
@@ -451,7 +451,7 @@ const Config = () => {
         <CardHeader>
           <div className="flex items-center gap-2">
             <Settings className="h-5 w-5 text-accent" />
-            <CardTitle className="text-foreground">Información del Proyecto</CardTitle>
+            <CardTitle>Información del Proyecto</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -501,7 +501,7 @@ const Config = () => {
            <CardHeader>
             <div className="flex items-center gap-2">
               <Settings className="h-5 w-5 text-accent" />
-              <CardTitle className="text-foreground">Datos de Ubicación</CardTitle>
+              <CardTitle>Datos de Ubicación</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -558,7 +558,7 @@ const Config = () => {
         <CardHeader>
           <div className="flex items-center gap-2">
             <History className="h-5 w-5 text-accent" />
-            <CardTitle className="text-foreground">Año de Inicio de Campañas</CardTitle>
+            <CardTitle>Año de Inicio de Campañas</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -635,7 +635,7 @@ const Config = () => {
         <CardHeader>
           <div className="flex items-center gap-2">
             <Database className="h-5 w-5 text-accent" />
-            <CardTitle className="text-foreground">Administración de Datos</CardTitle>
+            <CardTitle>Administración de Datos</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -751,7 +751,7 @@ const Config = () => {
         <CardHeader>
           <div className="flex items-center gap-2">
             <Trash2 className="h-5 w-5 text-destructive" />
-            <CardTitle className="text-foreground">Eliminar Proyecto</CardTitle>
+            <CardTitle className="text-destructive">Eliminar Proyecto</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -790,7 +790,7 @@ const Config = () => {
           <CardHeader>
             <div className="flex items-center gap-2">
               <Database className="h-5 w-5 text-accent" /> {/* CORRECCIÓN: Ícono restaurado */}
-              <CardTitle className="text-foreground">Operaciones de Base de Datos</CardTitle>
+              <CardTitle>Operaciones de Base de Datos</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
