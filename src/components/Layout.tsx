@@ -68,17 +68,19 @@ export function Layout({ children }: LayoutProps) {
     >
       <AppSidebar />
       <SidebarInset className="bg-background overflow-x-clip transition-all duration-300 ease-in-out md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:shadow-none">
-        <header className="h-16 flex items-center justify-between px-6 border-none bg-card dark:bg-background dark:border-b dark:border-border/50 md:rounded-t-xl">
+        <header className="h-16 flex items-center justify-between px-6 border-b border-stone-200/60 dark:border-border bg-background md:rounded-t-xl">
             <div className="flex items-center gap-4">
               <SidebarTrigger className="text-foreground" />
               
               {/* Bloque de selectores */}
               {!isGlobalPage && (
                 <>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-muted-foreground hidden sm:inline">Proyecto:</span>
+                  <div className="flex items-center gap-2 min-w-0">
                     <span className="text-sm font-semibold text-foreground truncate">
                       {projects.find(p => p.id === currentProjectId)?.project_name || "Sin proyecto"}
+                    </span>
+                    <span className="text-sm text-muted-foreground hidden sm:inline shrink-0">
+                      - {totalArea.toFixed(1)} Has
                     </span>
                   </div>
 
@@ -116,13 +118,6 @@ export function Layout({ children }: LayoutProps) {
             </div>
 
             <div className="flex items-center gap-4 text-sm">
-              {!isGlobalPage && (
-                <div className="text-right hidden sm:block">
-                  <p className="text-muted-foreground m-0 text-xs">Área Total</p>
-                  <p className="font-semibold text-foreground m-0">{totalArea.toFixed(1)} ha</p>
-                </div>
-              )}
-
               {/* Switch de tema Claro / Oscuro */}
               <button
                 type="button"

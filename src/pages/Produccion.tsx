@@ -327,7 +327,7 @@ const Produccion = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">
+          <h1 className="text-lg md:text-xl font-bold tracking-tight text-primary m-0">
             Producción
           </h1>
           <CampaignNavigator />
@@ -336,7 +336,7 @@ const Produccion = () => {
         {isLoadingData ? (
           <Skeleton className="h-10 w-[180px]" />
         ) : hasProduction ? (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               disabled={isSaving}
               onClick={async () => {
@@ -408,31 +408,39 @@ const Produccion = () => {
                 }
               }}
               variant="outline"
-              className="gap-2"
+              className="gap-2 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground text-sm"
             >
-              {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : <Edit className="h-5 w-5" />}
+              {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Edit className="h-4 w-4" />}
               Editar Producción
             </Button>
 
             <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" className="gap-2" disabled={isSaving}>
-                  {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : <Trash2 className="h-5 w-5" />}
+                <Button variant="destructive" className="gap-2 rounded-xl text-sm" disabled={isSaving}>
+                  {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   Eliminar Producción
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent>
+              <AlertDialogContent className="bg-card rounded-2xl border border-stone-200/60 dark:border-border">
                 <AlertDialogHeader>
-                  <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-                  <AlertDialogDescription>
+                  <AlertDialogTitle className="text-base font-bold text-primary dark:text-foreground">
+                    ¿Estás seguro?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription className="text-sm text-muted-foreground">
                     Esta acción eliminará permanentemente todos los datos de producción de la campaña {currentCampaign}.
                     Esta acción no se puede deshacer.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel disabled={isSaving}>Cancelar</AlertDialogCancel>
+                  <AlertDialogCancel
+                    disabled={isSaving}
+                    className="rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+                  >
+                    Cancelar
+                  </AlertDialogCancel>
                   <AlertDialogAction
                     disabled={isSaving}
+                    className="bg-red-600 hover:bg-red-700 text-white rounded-xl"
                     onClick={(e) => {
                       e.preventDefault();
                       handleDelete();
@@ -452,7 +460,7 @@ const Produccion = () => {
         ) : (
           <Button
             onClick={() => setWizardOpen(true)}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-medium gap-2 shadow-xs"
+            className="bg-accent hover:bg-accent/90 text-white px-5 py-2 rounded-xl font-medium gap-2 shadow-xs transition-colors shrink-0"
             disabled={isLoadingData}
           >
             <Plus className="h-4 w-4 stroke-[2.5]" />
@@ -481,7 +489,7 @@ const Produccion = () => {
               <Package className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
                 {totalProduccion.toLocaleString("es-AR")}
               </span>
               <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">
@@ -499,7 +507,7 @@ const Produccion = () => {
               <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
                 {formatCurrency(precioPromedio, true)}
               </span>
               <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">
@@ -517,7 +525,7 @@ const Produccion = () => {
               <DollarSign className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
                 {formatCurrency(totalFacturacion, true)}
               </span>
               <span className="text-xs sm:text-sm font-medium text-muted-foreground shrink-0">
@@ -531,8 +539,8 @@ const Produccion = () => {
         /* Empty State */
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <Package className="h-16 w-16 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-bold text-primary mb-2">
+            <Package className="h-12 w-12 text-muted-foreground/60 mb-3" />
+            <h3 className="text-base font-bold text-primary dark:text-foreground mb-1.5">
               Sin registro de producción
             </h3>
             <p className="text-xs sm:text-sm text-muted-foreground mb-6 text-center max-w-md">
@@ -541,7 +549,7 @@ const Produccion = () => {
             </p>
             <Button
               onClick={() => setWizardOpen(true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-medium gap-2 shadow-xs"
+              className="bg-accent hover:bg-accent/90 text-white px-5 py-2 rounded-xl font-medium gap-2 shadow-xs transition-colors"
             >
               <Plus className="h-4 w-4 stroke-[2.5]" />
               Registrar Cosecha
@@ -587,6 +595,7 @@ const Produccion = () => {
                       borderRadius: "12px",
                       fontSize: "12px",
                     }}
+                    labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600 }}
                     formatter={(value, name) => {
                       const numVal = Number(value ?? 0);
                       if (name === "produccion") {
@@ -598,7 +607,7 @@ const Produccion = () => {
                       return [value ?? "", String(name ?? "")];
                     }}
                   />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: "12px", color: "hsl(var(--muted-foreground))" }} />
                   <Bar
                     yAxisId="left"
                     dataKey="produccion"

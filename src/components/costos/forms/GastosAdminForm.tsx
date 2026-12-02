@@ -22,14 +22,14 @@ const tiposGastosAdmin = [
     id: "gastos-generales",
     label: "Gastos Generales",
     icon: FileText,
-    color: "bg-blue-600",
+    color: "bg-sky-500/15 text-sky-700 dark:bg-sky-500/20 dark:text-sky-400",
     description: "Contador, consultorias, telefonia, internet, etc"
   },
   {
     id: "staff-administrativo",
     label: "Staff Administrativo",
     icon: Users,
-    color: "bg-green-600",
+    color: "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400",
     description: "Personal administrativo"
   },
 ];
@@ -399,12 +399,12 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
 
   if (isQuickMode) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Mode switch - only show for new entries if no detailed records exist */}
         {!initialData && !hasDetailedRecords && (
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+          <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
             <div>
-              <Label className="text-sm font-medium">Modo de Carga</Label>
+              <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
               <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
             </div>
             <Switch
@@ -415,16 +415,20 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
         )}
 
         <div className="text-center">
-          <h3 className="text-lg font-semibold mb-2">Carga Rápida de Gastos Administrativos</h3>
-          <p className="text-sm text-muted-foreground">
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground mb-1">
+            Carga Rápida de Gastos Administrativos
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Ingresa el total de costos administrativos en el año
           </p>
         </div>
 
         {/* Quick form */}
         <div className="space-y-4">
-          <div>
-            <Label>Total costo de gastos administrativos</Label>
+          <div className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card">
+            <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+              Total costo de gastos administrativos
+            </Label>
             <CurrencyInput
               value={quickTotal || ""}
               onChange={setQuickTotal}
@@ -434,17 +438,19 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
 
           {/* Reference list */}
           <div>
-            <Label className="text-sm font-medium mb-2 block">Tipos de gastos administrativos de referencia</Label>
-            <div className="grid grid-cols-2 gap-4">
+            <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-2 block">
+              Tipos de gastos administrativos de referencia
+            </Label>
+            <div className="grid grid-cols-2 gap-3">
               {tiposGastosAdmin.map((tipo) => {
                 const IconComponent = tipo.icon;
                 return (
-                  <div key={tipo.id} className="flex items-center gap-3 p-3 border border-border rounded-lg bg-secondary/30">
-                    <div className={`p-2 rounded-lg ${tipo.color} text-white flex-shrink-0`}>
+                  <div key={tipo.id} className="flex items-center gap-3 p-3 rounded-xl border border-stone-200/70 dark:border-border bg-card">
+                    <div className={`p-2 rounded-xl ${tipo.color} flex-shrink-0`}>
                       <IconComponent className="h-4 w-4" />
                     </div>
-                    <div className="flex-1">
-                      <span className="font-medium text-sm">{tipo.label}</span>
+                    <div className="flex-1 min-w-0">
+                      <span className="font-semibold text-sm text-primary dark:text-foreground block">{tipo.label}</span>
                       <p className="text-xs text-muted-foreground">{tipo.description}</p>
                     </div>
                   </div>
@@ -455,21 +461,32 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
         </div>
 
         {/* Total */}
-        <div className="p-4 bg-primary/10 rounded-lg">
-          <div className="flex justify-between items-center">
-            <span className="font-medium">Total Gastos Administrativos:</span>
-            <span className="text-xl font-bold text-primary">
+        <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-sm font-semibold text-primary dark:text-muted-foreground">
+              Total Gastos Administrativos:
+            </span>
+            <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
               {formatCurrency(quickTotal, true)}
             </span>
           </div>
         </div>
 
         {/* Buttons */}
-        <div className="flex gap-3 pt-4">
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+        <div className="flex gap-3 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
-          <Button onClick={() => handleQuickSave()} className="flex-1" disabled={quickTotal === 0}>
+          <Button
+            onClick={() => handleQuickSave()}
+            className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+            disabled={quickTotal === 0}
+          >
             Guardar
           </Button>
         </div>
@@ -479,12 +496,12 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
 
   if (currentStep === 'selection') {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Mode switch - only show for new entries if no detailed records exist */}
         {!initialData && !hasDetailedRecords && (
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+          <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
             <div>
-              <Label className="text-sm font-medium">Modo de Carga</Label>
+              <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
               <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
             </div>
             <Switch
@@ -495,13 +512,15 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
         )}
 
         <div className="text-center">
-          <h3 className="text-lg font-semibold mb-2">Seleccionar Tipo de Gasto Administrativo</h3>
-          <p className="text-sm text-muted-foreground">
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground mb-1">
+            Seleccionar Tipo de Gasto Administrativo
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Elige el tipo de gasto administrativo que deseas registrar
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-3">
           {tiposGastosAdmin.map((tipo) => {
             const IconComponent = tipo.icon;
             const isAlreadyRegistered = existingCosts?.some(
@@ -512,19 +531,19 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
                 key={tipo.id}
                 onClick={() => handleTypeSelect(tipo)}
                 disabled={isAlreadyRegistered}
-                className={`flex flex-col items-center gap-3 p-6 rounded-lg border text-center transition-colors ${isAlreadyRegistered
-                    ? "border-border/50 bg-secondary/20 text-muted-foreground cursor-not-allowed opacity-50"
-                    : "border-border hover:bg-secondary/50 text-foreground"
+                className={`flex flex-col items-center gap-3 p-5 rounded-xl border text-center transition-colors ${isAlreadyRegistered
+                    ? "border-stone-200/50 dark:border-border/50 bg-muted/40 dark:bg-muted/20 text-muted-foreground cursor-not-allowed opacity-60"
+                    : "border-stone-200/70 dark:border-border bg-card hover:bg-muted/60 hover:border-primary/40 dark:hover:bg-muted/50 text-foreground shadow-2xs"
                   }`}
               >
-                <div className={`p-3 rounded-lg ${isAlreadyRegistered ? "bg-muted text-muted-foreground" : `${tipo.color} text-white`}`}>
-                  <IconComponent className="h-6 w-6" />
+                <div className={`p-3 rounded-xl ${isAlreadyRegistered ? "bg-muted text-muted-foreground" : tipo.color}`}>
+                  <IconComponent className="h-5 w-5" />
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="font-medium text-sm">{tipo.label}</span>
+                  <span className="font-semibold text-sm text-primary dark:text-foreground">{tipo.label}</span>
                   <p className="text-xs text-muted-foreground mt-1">{tipo.description}</p>
                   {isAlreadyRegistered && (
-                    <span className="text-[10px] text-muted-foreground mt-2 bg-secondary px-1.5 py-0.5 rounded border border-border/50 font-normal">
+                    <span className="text-[11px] text-muted-foreground mt-2 bg-muted px-2 py-0.5 rounded-full border border-stone-200/70 dark:border-border font-medium">
                       Ya registrado
                     </span>
                   )}
@@ -534,8 +553,13 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
           })}
         </div>
 
-        <div className="flex gap-3 pt-4">
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+        <div className="flex gap-3 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
         </div>
@@ -548,12 +572,12 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
   const IconComponent = selectedType.icon;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Mode switch - only show for new entries if no detailed records exist */}
       {!initialData && !hasDetailedRecords && (
-        <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+        <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
           <div>
-            <Label className="text-sm font-medium">Modo de Carga</Label>
+            <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
             <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
           </div>
           <Switch
@@ -564,30 +588,39 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
       )}
 
       {/* Header with back button */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {!initialData && (
-          <Button variant="ghost" size="icon" onClick={handleBack}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleBack}
+            className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Button>
         )}
-        <div className="flex items-center gap-2">
-          <div className={`p-2 rounded-lg ${selectedType.color} text-white`}>
-            <IconComponent className="h-5 w-5" />
+        <div className="flex items-center gap-2.5">
+          <div className={`p-2 rounded-xl ${selectedType.color}`}>
+            <IconComponent className="h-4 w-4" />
           </div>
-          <h3 className="text-lg font-semibold">{selectedType.label}</h3>
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground">
+            {selectedType.label}
+          </h3>
         </div>
       </div>
 
       {/* Form content based on selected type */}
       {selectedType.id === "gastos-generales" ? (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {gastosGeneralesItems.map((item) => (
-            <div key={item.id} className="p-4 border border-border rounded-lg space-y-3 bg-secondary/30">
-              <div className="flex justify-between items-start">
+            <div key={item.id} className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card space-y-3">
+              <div className="flex justify-between items-start gap-2">
                 <div className="flex-1 space-y-3">
                   {/* Tipo de gasto */}
                   <div>
-                    <Label className="text-xs">Tipo de Gasto</Label>
+                    <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                      Tipo de Gasto
+                    </Label>
                     <Select
                       value={item.tipo}
                       onValueChange={(value) => updateGastoGeneral(item.id, { tipo: value })}
@@ -613,7 +646,9 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
 
                   {/* Monto */}
                   <div>
-                    <Label className="text-xs">Monto Anual</Label>
+                    <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                      Monto Anual
+                    </Label>
                     <CurrencyInput
                       value={item.monto || ""}
                       onChange={(value) => updateGastoGeneral(item.id, { monto: value })}
@@ -626,7 +661,7 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="text-destructive hover:text-destructive ml-2"
+                  className="h-9 w-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
                   onClick={() => removeGastoGeneral(item.id)}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -638,7 +673,7 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className="w-full rounded-xl border-dashed border-stone-300 dark:border-border bg-transparent hover:bg-muted/60 text-primary dark:text-foreground text-sm"
             onClick={addGastoGeneral}
           >
             <Plus className="h-4 w-4 mr-2" />
@@ -647,10 +682,12 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
 
           {/* Total display */}
           {totalGastosGenerales > 0 && (
-            <div className="p-4 bg-primary/10 rounded-lg">
-              <div className="flex justify-between items-center">
-                <span className="font-medium">Total Gastos Generales:</span>
-                <span className="text-xl font-bold text-primary">
+            <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
+              <div className="flex justify-between items-center gap-2">
+                <span className="text-sm font-semibold text-primary dark:text-muted-foreground">
+                  Total Gastos Generales:
+                </span>
+                <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
                   {formatCurrency(totalGastosGenerales, true)}
                 </span>
               </div>
@@ -658,10 +695,10 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
           )}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {hasHistoricalRoles && (
-            <div className="p-4 border border-amber-500/30 bg-amber-500/10 rounded-lg text-amber-600 dark:text-amber-400 text-sm flex gap-3 items-start">
-              <AlertTriangle className="h-5 w-5 flex-shrink-0 mt-0.5" />
+            <div className="p-4 border border-amber-500/30 bg-amber-500/10 rounded-xl text-amber-700 dark:text-amber-300 text-xs sm:text-sm flex gap-3 items-start">
+              <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold block mb-1">Cambio de Categoría Detectado</span>
                 Las opciones de Consultoría Técnica y Jurídica ahora se registran en "Gastos Generales".
@@ -670,12 +707,14 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
             </div>
           )}
           {staffItems.map((item) => (
-            <div key={item.id} className="p-4 border border-border rounded-lg space-y-3 bg-secondary/30">
-              <div className="flex justify-between items-start">
+            <div key={item.id} className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card space-y-3">
+              <div className="flex justify-between items-start gap-2">
                 <div className="flex-1 space-y-3">
                   {/* Rol */}
                   <div>
-                    <Label className="text-xs">Rol/Puesto</Label>
+                    <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                      Rol/Puesto
+                    </Label>
                     <Select
                       value={rolesAdmin.includes(item.rol) ? item.rol : (item.rol ? "Otros" : "")}
                       onValueChange={(value) => updateStaffItem(item.id, { rol: value })}
@@ -701,8 +740,10 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
 
                   {/* Rol personalizado si se selecciona 'Otros' */}
                   {(item.rol ? (!rolesAdmin.includes(item.rol) || item.rol === "Otros") : false) && (
-                    <div className="mt-2 space-y-1">
-                      <Label className="text-xs text-muted-foreground">Especifique el rol/puesto</Label>
+                    <div className="mt-2">
+                      <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                        Especifique el rol/puesto
+                      </Label>
                       <Input
                         value={item.rol === "Otros" ? "" : item.rol}
                         onChange={(e) => updateStaffItem(item.id, { rol: e.target.value || "Otros" })}
@@ -712,9 +753,11 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
                   )}
 
                   {/* Remuneración and Cargas Sociales */}
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs">Remuneración Anual</Label>
+                      <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                        Remuneración Anual
+                      </Label>
                       <CurrencyInput
                         value={item.remuneracion || ""}
                         onChange={(value) => updateStaffItem(item.id, { remuneracion: value })}
@@ -722,7 +765,9 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Cargas Sociales (%)</Label>
+                      <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                        Cargas Sociales (%)
+                      </Label>
                       <Input
                         type="number"
                         value={item.cargasSociales || ""}
@@ -734,7 +779,9 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
 
                   {/* Número de profesionales */}
                   <div>
-                    <Label className="text-xs">Número de Profesionales</Label>
+                    <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                      Número de Profesionales
+                    </Label>
                     <Input
                       type="number"
                       value={item.nroProfesionales || ""}
@@ -745,8 +792,8 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
                   </div>
 
                   {/* Cost calculation display */}
-                  <div className="flex justify-end pt-2 border-t border-border">
-                    <span className="font-semibold text-primary">
+                  <div className="flex justify-end pt-2.5 border-t border-stone-200/70 dark:border-border">
+                    <span className="text-sm font-bold text-primary dark:text-foreground tabular-nums">
                       Costo Anual: {formatCurrency(calcularCostoStaff(
                         item.remuneracion,
                         item.cargasSociales,
@@ -760,7 +807,7 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="text-destructive hover:text-destructive ml-2"
+                  className="h-9 w-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
                   onClick={() => removeStaffItem(item.id)}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -772,7 +819,7 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className="w-full rounded-xl border-dashed border-stone-300 dark:border-border bg-transparent hover:bg-muted/60 text-primary dark:text-foreground text-sm"
             onClick={addStaffItem}
           >
             <Plus className="h-4 w-4 mr-2" />
@@ -781,10 +828,12 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
 
           {/* Total display */}
           {totalStaff > 0 && (
-            <div className="p-4 bg-primary/10 rounded-lg">
-              <div className="flex justify-between items-center">
-                <span className="font-medium">Total Staff Administrativo:</span>
-                <span className="text-xl font-bold text-primary">
+            <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
+              <div className="flex justify-between items-center gap-2">
+                <span className="text-sm font-semibold text-primary dark:text-muted-foreground">
+                  Total Staff Administrativo:
+                </span>
+                <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
                   {formatCurrency(totalStaff, true)}
                 </span>
               </div>
@@ -793,19 +842,29 @@ export default function GastosAdminForm({ onSave, onCancel, initialData, existin
         </div>
       )}
 
-      <div className="flex gap-3 pt-4">
+      <div className="flex gap-3 pt-2">
         {initialData ? (
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
         ) : (
-          <Button type="button" variant="outline" onClick={handleBack} className="flex-1">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleBack}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Atrás
           </Button>
         )}
         <Button
           onClick={handleSave}
-          className="flex-1"
+          className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
           disabled={
             (selectedType.id === "gastos-generales" && gastosGeneralesItems.length === 0) ||
             (selectedType.id === "staff-administrativo" && staffItems.length === 0)

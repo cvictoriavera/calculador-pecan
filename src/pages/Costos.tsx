@@ -677,9 +677,9 @@ const Costos = () => {
     calcVariation,
   ]);
 
-  // Helper para renderizar badges de variación en las tablas
+  // Helper para renderizar badges de variación (texto limpio en tablas o pill en KPIs/Mayor Costo)
   const renderVariationBadge = useCallback(
-    (diff: number, percentage: number | null) => {
+    (diff: number, percentage: number | null, variant: "text" | "pill" = "text") => {
       if (percentage === null || !prevCampaignObj) return null;
       const isPositive = diff > 0;
       const isNegative = diff < 0;
@@ -688,11 +688,18 @@ const Costos = () => {
         <span
           className={cn(
             "inline-flex items-center gap-0.5 text-[11px] font-semibold shrink-0",
+            variant === "pill" && "px-2 py-0.5 rounded-full border",
             isPositive
-              ? "text-[#c9534b] dark:text-[#e06c65]"
+              ? variant === "pill"
+                ? "bg-[#c9534b]/10 text-[#c9534b] border-[#c9534b]/25 dark:bg-[#e06c65]/15 dark:text-[#e06c65] dark:border-[#e06c65]/30"
+                : "text-[#c9534b] dark:text-[#e06c65]"
               : isNegative
-                ? "text-emerald-700 dark:text-emerald-400"
-                : "text-[#8f827a] dark:text-muted-foreground"
+                ? variant === "pill"
+                  ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30"
+                  : "text-emerald-700 dark:text-emerald-400"
+                : variant === "pill"
+                  ? "bg-muted/70 text-[#8f827a] border-border/60 dark:text-muted-foreground"
+                  : "text-[#8f827a] dark:text-muted-foreground"
           )}
           title={
             prevCampaignYear
@@ -1436,7 +1443,7 @@ const Costos = () => {
       {/* Barra superior unificada: Título + Selector de Campaña | Tabs + CTA */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-lg md:text-2xl font-bold tracking-tight text-primary m-0">
+          <h1 className="text-lg md:text-xl font-bold tracking-tight text-primary m-0">
             Costos Operativos
           </h1>
 
@@ -1548,10 +1555,10 @@ const Costos = () => {
               setEditingCosto(null);
               setSheetOpen(true);
             }}
-            className="bg-[#4a3e39] hover:bg-[#3d322d] text-white dark:bg-primary dark:hover:bg-primary/90 dark:text-primary-foreground px-5 py-2 rounded-xl font-medium gap-2 shadow-xs transition-colors shrink-0"
+            className="bg-accent hover:bg-accent/90 text-white dark:bg-accent dark:hover:bg-accent/90 dark:text-white px-5 py-2 rounded-xl font-medium gap-2 shadow-xs transition-colors shrink-0"
           >
             <Plus className="h-4 w-4 stroke-[2.5]" />
-            Cargar Costos
+            Agregar Costos
           </Button>
         </div>
       </div>
@@ -1570,10 +1577,10 @@ const Costos = () => {
                 <p className="text-sm md:text-base font-semibold text-primary">
                   Costo Total Operativo
                 </p>
-                <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-[#e08a28] shrink-0 stroke-[2.2]" />
+                <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
               </div>
 
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
                   ${formatDecimal(totalCostos, 2)}
                 </span>
@@ -1603,14 +1610,14 @@ const Costos = () => {
                 ) : !hasPrevTotalCosts ? (
                   <>
                     <span className="font-medium text-[#8f827a] dark:text-muted-foreground">
-                      Sin datos en {prevYearForComparison}
+                      Sin datos para comparar en {prevYearForComparison}
                     </span>
                     <button
                       type="button"
                       onClick={() => setCurrentCampaign(prevYearForComparison)}
                       className="inline-flex items-center gap-1 font-semibold underline text-accent hover:text-primary transition-colors shrink-0 group cursor-pointer"
                     >
-                      <span>Ir a {prevYearForComparison}</span>
+                      <span>Ir a campaña {prevYearForComparison}</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                     </button>
                   </>
@@ -1619,18 +1626,18 @@ const Costos = () => {
                     {totalCostosVariation.percentage !== null && (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-0.5 text-xs font-semibold",
+                          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold shrink-0",
                           totalCostosVariation.diff > 0
-                            ? "text-[#c9534b] dark:text-[#e06c65]"
+                            ? "bg-[#c9534b]/10 text-[#c9534b] border-[#c9534b]/25 dark:bg-[#e06c65]/15 dark:text-[#e06c65] dark:border-[#e06c65]/30"
                             : totalCostosVariation.diff < 0
-                              ? "text-emerald-700 dark:text-emerald-400"
-                              : "text-[#8f827a] dark:text-muted-foreground"
+                              ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30"
+                              : "bg-muted/70 text-[#8f827a] border-border/60 dark:text-muted-foreground"
                         )}
                       >
                         {totalCostosVariation.diff > 0 ? (
-                          <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                          <TrendingUp className="w-3 h-3 shrink-0" />
                         ) : totalCostosVariation.diff < 0 ? (
-                          <TrendingDown className="w-3.5 h-3.5 shrink-0" />
+                          <TrendingDown className="w-3 h-3 shrink-0" />
                         ) : null}
                         {totalCostosVariation.diff > 0 ? "+" : ""}
                         {formatDecimal(totalCostosVariation.percentage, 1)}%
@@ -1655,10 +1662,10 @@ const Costos = () => {
                 <p className="text-sm md:text-base font-semibold text-primary">
                   Costo Total por Ha
                 </p>
-                <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-[#3b82f6] shrink-0 stroke-[2.2]" />
+                <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
               </div>
 
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
                   ${formatDecimal(costoPorHectarea, 2)}
                 </span>
@@ -1717,18 +1724,18 @@ const Costos = () => {
                     {costoPorHaVariation.percentage !== null && (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-0.5 text-xs font-semibold",
+                          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold shrink-0",
                           costoPorHaVariation.diff > 0
-                            ? "text-[#c9534b] dark:text-[#e06c65]"
+                            ? "bg-[#c9534b]/10 text-[#c9534b] border-[#c9534b]/25 dark:bg-[#e06c65]/15 dark:text-[#e06c65] dark:border-[#e06c65]/30"
                             : costoPorHaVariation.diff < 0
-                              ? "text-emerald-700 dark:text-emerald-400"
-                              : "text-[#8f827a] dark:text-muted-foreground"
+                              ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30"
+                              : "bg-muted/70 text-[#8f827a] border-border/60 dark:text-muted-foreground"
                         )}
                       >
                         {costoPorHaVariation.diff > 0 ? (
-                          <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                          <TrendingUp className="w-3 h-3 shrink-0" />
                         ) : costoPorHaVariation.diff < 0 ? (
-                          <TrendingDown className="w-3.5 h-3.5 shrink-0" />
+                          <TrendingDown className="w-3 h-3 shrink-0" />
                         ) : null}
                         {costoPorHaVariation.diff > 0 ? "+" : ""}
                         {formatDecimal(costoPorHaVariation.percentage, 1)}%
@@ -1753,10 +1760,10 @@ const Costos = () => {
                 <p className="text-sm md:text-base font-semibold text-primary">
                   Kilos Cosechados por Ha
                 </p>
-                <Wheat className="w-4 h-4 md:w-5 md:h-5 text-[#f2794a] shrink-0 stroke-[2.2]" />
+                <Wheat className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
               </div>
 
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
                   {formatDecimal(kilosPorHectarea, 2)}
                 </span>
@@ -1811,18 +1818,18 @@ const Costos = () => {
                     {kilosPorHaVariation.percentage !== null && (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-0.5 text-xs font-semibold",
+                          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold shrink-0",
                           kilosPorHaVariation.diff > 0
-                            ? "text-emerald-700 dark:text-emerald-400"
+                            ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30"
                             : kilosPorHaVariation.diff < 0
-                              ? "text-[#c9534b] dark:text-[#e06c65]"
-                              : "text-[#8f827a] dark:text-muted-foreground"
+                              ? "bg-[#c9534b]/10 text-[#c9534b] border-[#c9534b]/25 dark:bg-[#e06c65]/15 dark:text-[#e06c65] dark:border-[#e06c65]/30"
+                              : "bg-muted/70 text-[#8f827a] border-border/60 dark:text-muted-foreground"
                         )}
                       >
                         {kilosPorHaVariation.diff > 0 ? (
-                          <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                          <TrendingUp className="w-3 h-3 shrink-0" />
                         ) : kilosPorHaVariation.diff < 0 ? (
-                          <TrendingDown className="w-3.5 h-3.5 shrink-0" />
+                          <TrendingDown className="w-3 h-3 shrink-0" />
                         ) : null}
                         {kilosPorHaVariation.diff > 0 ? "+" : ""}
                         {formatDecimal(kilosPorHaVariation.percentage, 1)}%
@@ -1847,10 +1854,10 @@ const Costos = () => {
                 <p className="text-sm md:text-base font-semibold text-primary">
                   Costo Total por Kilo
                 </p>
-                <Scale className="w-4 h-4 md:w-5 md:h-5 text-[#10b981] shrink-0 stroke-[2.2]" />
+                <Scale className="w-4 h-4 md:w-5 md:h-5 text-accent shrink-0 stroke-[2.2]" />
               </div>
 
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold text-primary dark:text-foreground tracking-tight">
                   ${formatDecimal(costoPorKilo, 2)}
                 </span>
@@ -1909,18 +1916,18 @@ const Costos = () => {
                     {costoPorKgVariation.percentage !== null && (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-0.5 text-xs font-semibold",
+                          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold shrink-0",
                           costoPorKgVariation.diff > 0
-                            ? "text-[#c9534b] dark:text-[#e06c65]"
+                            ? "bg-[#c9534b]/10 text-[#c9534b] border-[#c9534b]/25 dark:bg-[#e06c65]/15 dark:text-[#e06c65] dark:border-[#e06c65]/30"
                             : costoPorKgVariation.diff < 0
-                              ? "text-emerald-700 dark:text-emerald-400"
-                              : "text-[#8f827a] dark:text-muted-foreground"
+                              ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30"
+                              : "bg-muted/70 text-[#8f827a] border-border/60 dark:text-muted-foreground"
                         )}
                       >
                         {costoPorKgVariation.diff > 0 ? (
-                          <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                          <TrendingUp className="w-3 h-3 shrink-0" />
                         ) : costoPorKgVariation.diff < 0 ? (
-                          <TrendingDown className="w-3.5 h-3.5 shrink-0" />
+                          <TrendingDown className="w-3 h-3 shrink-0" />
                         ) : null}
                         {costoPorKgVariation.diff > 0 ? "+" : ""}
                         {formatDecimal(costoPorKgVariation.percentage, 1)}%
@@ -1963,7 +1970,8 @@ const Costos = () => {
                         <>
                           {renderVariationBadge(
                             highestCostoPorHaRubro.varCostoPorHa.diff,
-                            highestCostoPorHaRubro.varCostoPorHa.percentage
+                            highestCostoPorHaRubro.varCostoPorHa.percentage,
+                            "pill"
                           )}
                           <span className="text-xs text-[#8f827a] dark:text-muted-foreground">
                             vs {prevCampaignYear})
@@ -2113,18 +2121,7 @@ const Costos = () => {
                 <h2 className="text-base md:text-lg font-bold text-primary">
                   Detalle de Costos campaña {currentCampaign}
                 </h2>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setEditingCosto(null);
-                    setSheetOpen(true);
-                  }}
-                  className="border-[#d5cdc4] dark:border-border text-[#4a3e39] dark:text-foreground hover:text-primary hover:bg-stone-50 dark:bg-muted/60 rounded-xl px-3 py-1.5 text-xs font-semibold gap-1.5 h-8 shadow-2xs"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  Editar costos
-                </Button>
+
               </div>
 
               {/* Tabla de detalle */}
@@ -2134,8 +2131,8 @@ const Costos = () => {
                     <tr className="border-b border-[#e8e2d9] dark:border-border text-xs text-[#8f827a] dark:text-muted-foreground font-medium">
                       <th className="text-left pb-3 font-medium whitespace-nowrap">Rubro/Categoría</th>
                       <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Total</th>
-                      <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Costo / ha</th>
-                      <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Costo / kg</th>
+                      <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">USD/Ha</th>
+                      <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">USD/Kilo</th>
                       <th className="text-right pb-3 font-medium w-24 pr-2 whitespace-nowrap">Acciones</th>
                     </tr>
                   </thead>
@@ -2144,7 +2141,7 @@ const Costos = () => {
                       registeredCategoriesList.map((item) => {
                         const IconComponent = item.icon;
                         return (
-                          <tr key={item.key} className="hover:bg-stone-50/60 dark:bg-muted/60 transition-colors">
+                          <tr key={item.key} className="hover:bg-stone-50/60 dark:hover:bg-muted/40 transition-colors">
                             <td className="py-3.5 text-left">
                               <div className="flex items-center gap-2">
                                 <IconComponent
@@ -2164,27 +2161,17 @@ const Costos = () => {
                             </td>
                             <td className="py-3.5 text-right text-sm text-[#2b2623] dark:text-foreground pr-4 whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
-                                <div>
-                                  <span className="font-semibold">
-                                    ${formatDecimal(item.costoPorHa, 2)}
-                                  </span>
-                                  <span className="text-xs text-[#8f827a] dark:text-muted-foreground font-normal ml-1">
-                                    USD/Ha
-                                  </span>
-                                </div>
+                                <span className="font-semibold">
+                                  ${formatDecimal(item.costoPorHa, 2)}
+                                </span>
                                 {renderVariationBadge(item.varCostoPorHa.diff, item.varCostoPorHa.percentage)}
                               </div>
                             </td>
                             <td className="py-3.5 text-right text-sm text-[#2b2623] dark:text-foreground pr-4 whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
-                                <div>
-                                  <span className="font-semibold">
-                                    ${formatDecimal(item.costoPorKg, 2)}
-                                  </span>
-                                  <span className="text-xs text-[#8f827a] dark:text-muted-foreground font-normal ml-1">
-                                    USD/Kg
-                                  </span>
-                                </div>
+                                <span className="font-semibold">
+                                  ${formatDecimal(item.costoPorKg, 2)}
+                                </span>
                                 {renderVariationBadge(item.varCostoPorKg.diff, item.varCostoPorKg.percentage)}
                               </div>
                             </td>
@@ -2192,14 +2179,14 @@ const Costos = () => {
                               <div className="flex items-center justify-end gap-2.5 text-stone-400">
                                 <button
                                   onClick={() => handleEditCategory(item.key)}
-                                  className="hover:text-stone-700 dark:text-foreground transition-colors cursor-pointer"
+                                  className="hover:text-stone-700 dark:hover:text-foreground transition-colors cursor-pointer"
                                   title="Ver detalle"
                                 >
                                   <Eye className="w-4 h-4" />
                                 </button>
                                 <button
                                   onClick={() => handleEditCategory(item.key)}
-                                  className="hover:text-stone-700 dark:text-foreground transition-colors cursor-pointer"
+                                  className="hover:text-stone-700 dark:hover:text-foreground transition-colors cursor-pointer"
                                   title="Editar"
                                 >
                                   <Pencil className="w-4 h-4" />
@@ -2252,19 +2239,13 @@ const Costos = () => {
                         </td>
                         <td className="py-3.5 text-right text-sm font-bold text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
-                            <div>
-                              <span>${formatDecimal(costoPorHectarea, 2)} </span>
-                              <span className="text-xs font-normal text-[#8f827a] dark:text-muted-foreground">USD/Ha</span>
-                            </div>
+                            <span>${formatDecimal(costoPorHectarea, 2)}</span>
                             {renderVariationBadge(costoPorHaVariation.diff, costoPorHaVariation.percentage)}
                           </div>
                         </td>
                         <td className="py-3.5 text-right text-sm font-bold text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
-                            <div>
-                              <span>${formatDecimal(costoPorKilo, 2)} </span>
-                              <span className="text-xs font-normal text-[#8f827a] dark:text-muted-foreground">USD/Kg</span>
-                            </div>
+                            <span>${formatDecimal(costoPorKilo, 2)}</span>
                             {renderVariationBadge(costoPorKgVariation.diff, costoPorKgVariation.percentage)}
                           </div>
                         </td>
@@ -2280,22 +2261,10 @@ const Costos = () => {
             <div className="w-full bg-card rounded-2xl border border-stone-200/60 dark:border-border p-6 shadow-md flex flex-col justify-between">
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[#baab92]/25 flex items-center justify-center text-[#8a655a]">
-                    <FlaskConical className="w-4 h-4" />
-                  </div>
                   <h2 className="text-base md:text-lg font-bold text-primary">
                     Detalle de Insumos {currentCampaign}
                   </h2>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleEditCategory("insumos")}
-                  className="border-[#d5cdc4] dark:border-border text-[#4a3e39] dark:text-foreground hover:text-primary hover:bg-stone-50 dark:bg-muted/60 rounded-xl px-3 py-1.5 text-xs font-semibold gap-1.5 h-8 shadow-2xs"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  Editar insumos
-                </Button>
               </div>
 
               {/* Tabla de insumos */}
@@ -2305,8 +2274,8 @@ const Costos = () => {
                     <tr className="border-b border-[#e8e2d9] dark:border-border text-xs text-[#8f827a] dark:text-muted-foreground font-medium">
                       <th className="text-left pb-3 font-medium whitespace-nowrap">Insumo</th>
                       <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Total</th>
-                      <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Costo / ha</th>
-                      <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">Costo / kg</th>
+                      <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">USD/Ha</th>
+                      <th className="text-right pb-3 font-medium pr-4 whitespace-nowrap">USD/Kilo</th>
                       <th className="text-right pb-3 font-medium w-16 pr-2 whitespace-nowrap">Acciones</th>
                     </tr>
                   </thead>
@@ -2316,7 +2285,7 @@ const Costos = () => {
                         const IconComponent = item.icon;
                         const hasValue = item.amount > 0;
                         return (
-                          <tr key={item.key} className="hover:bg-stone-50/60 dark:bg-muted/60 transition-colors">
+                          <tr key={item.key} className="hover:bg-stone-50/60 dark:hover:bg-muted/40 transition-colors">
                             <td className="py-3.5 text-left">
                               <div className="flex items-center gap-2">
                                 <IconComponent
@@ -2350,35 +2319,25 @@ const Costos = () => {
                             </td>
                             <td className="py-3.5 text-right text-sm text-[#2b2623] dark:text-foreground pr-4 whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
-                                <div>
-                                  <span
-                                    className={cn(
-                                      hasValue ? "font-semibold" : "text-stone-400 font-normal"
-                                    )}
-                                  >
-                                    ${formatDecimal(item.costoPorHa, 2)}
-                                  </span>
-                                  <span className="text-xs text-[#8f827a] dark:text-muted-foreground font-normal ml-1">
-                                    USD/Ha
-                                  </span>
-                                </div>
+                                <span
+                                  className={cn(
+                                    hasValue ? "font-semibold" : "text-stone-400 font-normal"
+                                  )}
+                                >
+                                  ${formatDecimal(item.costoPorHa, 2)}
+                                </span>
                                 {hasValue && renderVariationBadge(item.varCostoPorHa.diff, item.varCostoPorHa.percentage)}
                               </div>
                             </td>
                             <td className="py-3.5 text-right text-sm text-[#2b2623] dark:text-foreground pr-4 whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
-                                <div>
-                                  <span
-                                    className={cn(
-                                      hasValue ? "font-semibold" : "text-stone-400 font-normal"
-                                    )}
-                                  >
-                                    ${formatDecimal(item.costoPorKg, 2)}
-                                  </span>
-                                  <span className="text-xs text-[#8f827a] dark:text-muted-foreground font-normal ml-1">
-                                    USD/Kg
-                                  </span>
-                                </div>
+                                <span
+                                  className={cn(
+                                    hasValue ? "font-semibold" : "text-stone-400 font-normal"
+                                  )}
+                                >
+                                  ${formatDecimal(item.costoPorKg, 2)}
+                                </span>
                                 {hasValue && renderVariationBadge(item.varCostoPorKg.diff, item.varCostoPorKg.percentage)}
                               </div>
                             </td>
@@ -2386,7 +2345,7 @@ const Costos = () => {
                               <div className="flex items-center justify-end gap-2.5 text-stone-400">
                                 <button
                                   onClick={() => handleEditCategory("insumos")}
-                                  className="hover:text-stone-700 dark:text-foreground transition-colors cursor-pointer"
+                                  className="hover:text-stone-700 dark:hover:text-foreground transition-colors cursor-pointer"
                                   title="Editar insumo"
                                 >
                                   <Pencil className="w-4 h-4" />
@@ -2429,19 +2388,13 @@ const Costos = () => {
                         </td>
                         <td className="py-3.5 text-right text-sm font-bold text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
-                            <div>
-                              <span>${formatDecimal(totalInsumosCostoPorHa, 2)} </span>
-                              <span className="text-xs font-normal text-[#8f827a] dark:text-muted-foreground">USD/Ha</span>
-                            </div>
+                            <span>${formatDecimal(totalInsumosCostoPorHa, 2)}</span>
                             {renderVariationBadge(totalInsumosCostoPorHaVariation.diff, totalInsumosCostoPorHaVariation.percentage)}
                           </div>
                         </td>
                         <td className="py-3.5 text-right text-sm font-bold text-primary dark:text-foreground pr-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
-                            <div>
-                              <span>${formatDecimal(totalInsumosCostoPorKg, 2)} </span>
-                              <span className="text-xs font-normal text-[#8f827a] dark:text-muted-foreground">USD/Kg</span>
-                            </div>
+                            <span>${formatDecimal(totalInsumosCostoPorKg, 2)}</span>
                             {renderVariationBadge(totalInsumosCostoPorKgVariation.diff, totalInsumosCostoPorKgVariation.percentage)}
                           </div>
                         </td>
@@ -3306,8 +3259,8 @@ const Costos = () => {
               className={cn(
                 "pb-2 px-2 transition-all cursor-pointer",
                 modalTab === "filtrar"
-                  ? "border-b-2 border-[#54443e] text-[#54443e] dark:text-foreground"
-                  : "text-stone-400 hover:text-stone-600 dark:text-muted-foreground"
+                  ? "border-b-2 border-[#54443e] dark:border-primary text-[#54443e] dark:text-foreground"
+                  : "text-stone-400 hover:text-stone-600 dark:text-muted-foreground dark:hover:text-foreground"
               )}
             >
               Filtrar
@@ -3317,8 +3270,8 @@ const Costos = () => {
               className={cn(
                 "pb-2 px-4 transition-all cursor-pointer",
                 modalTab === "comparar"
-                  ? "border-b-2 border-[#54443e] text-[#54443e] dark:text-foreground"
-                  : "text-stone-400 hover:text-stone-600 dark:text-muted-foreground"
+                  ? "border-b-2 border-[#54443e] dark:border-primary text-[#54443e] dark:text-foreground"
+                  : "text-stone-400 hover:text-stone-600 dark:text-muted-foreground dark:hover:text-foreground"
               )}
             >
               Comparar
@@ -3407,7 +3360,7 @@ const Costos = () => {
           <div className="flex items-center justify-end gap-4">
             <button
               onClick={() => setIntervalModalOpen(false)}
-              className="text-sm font-semibold text-[#54443e] dark:text-foreground hover:text-[#2b2623] dark:text-foreground transition-colors px-3 py-2 cursor-pointer"
+              className="text-sm font-semibold text-[#54443e] dark:text-muted-foreground hover:text-[#2b2623] dark:hover:text-foreground transition-colors px-3 py-2 cursor-pointer"
             >
               Cancelar
             </button>

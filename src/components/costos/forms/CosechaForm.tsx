@@ -68,35 +68,51 @@ export default function CosechaForm({ onSave, onCancel, initialData }: CosechaFo
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSubmit(getValues()); }} className="space-y-4">
-      {itemsCosecha.map((item) => (
-        <div key={item.key} className="space-y-1">
-          <Label className="text-sm">{item.label}</Label>
-          <Controller
-            name={`valores.${item.key}`}
-            control={control}
-            render={({ field }) => (
-              <CurrencyInput
-                value={field.value || ""}
-                onChange={field.onChange}
-                placeholder="0"
-              />
-            )}
-          />
-        </div>
-      ))}
+      <div className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card space-y-3.5">
+        {itemsCosecha.map((item) => (
+          <div key={item.key}>
+            <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+              {item.label}
+            </Label>
+            <Controller
+              name={`valores.${item.key}`}
+              control={control}
+              render={({ field }) => (
+                <CurrencyInput
+                  value={field.value || ""}
+                  onChange={field.onChange}
+                  placeholder="0"
+                />
+              )}
+            />
+          </div>
+        ))}
+      </div>
 
-      <div className="p-4 bg-primary/10 rounded-lg mt-6">
-        <div className="flex justify-between items-center">
-          <span className="font-medium">Total Cosecha y Poscosecha:</span>
-          <span className="text-xl font-bold text-primary">{formatCurrency(totalGeneral, true)}</span>
+      <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
+        <div className="flex justify-between items-center gap-2">
+          <span className="text-sm font-semibold text-primary dark:text-muted-foreground">
+            Total Cosecha y Poscosecha:
+          </span>
+          <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
+            {formatCurrency(totalGeneral, true)}
+          </span>
         </div>
       </div>
 
-      <div className="flex gap-3 pt-4">
-        <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+      <div className="flex gap-3 pt-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+        >
           Cancelar
         </Button>
-        <Button type="submit" className="flex-1">
+        <Button
+          type="submit"
+          className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+        >
           Guardar
         </Button>
       </div>

@@ -21,6 +21,27 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "@/contexts/AppContext";
 import { useMemo } from "react";
+import pecanIcon from "@/img/pecan-icon.svg";
+
+function PecanLogoIcon({ className }: { className?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label="Calculador Pecan"
+      className={`block shrink-0 bg-accent ${className ?? ""}`}
+      style={{
+        WebkitMaskImage: `url("${pecanIcon}")`,
+        maskImage: `url("${pecanIcon}")`,
+        WebkitMaskRepeat: "no-repeat",
+        maskRepeat: "no-repeat",
+        WebkitMaskSize: "contain",
+        maskSize: "contain",
+        WebkitMaskPosition: "center",
+        maskPosition: "center",
+      }}
+    />
+  );
+}
 
 const projectMenuItems = [
   { title: "Inicio", url: "/dashboard", icon: Home },
@@ -111,22 +132,22 @@ export function AppSidebar() {
   return (
     <Sidebar variant="inset" collapsible="icon">
       <SidebarContent className="flex flex-col h-full bg-sidebar">
-        <div className="p-3 border-b border-sidebar-border">
+        <div className="p-4 ">
           {open && (
-            <div className="flex items-center gap-2">
-              <Sprout className="h-8 w-8 text-sidebar-primary" />
+            <div className="flex items-center gap-2.5">
+              <PecanLogoIcon className="h-8 w-[20px]" />
               <div>
-                <h1 className="text-lg m-0 text-sidebar-foreground">CalculadorPecan</h1>
-                <p className="text-xs m-0 text-sidebar-foreground/70">Gestión Cultivo de Pecán</p>
+                <h1 className="text-base leading-snug m-0 font-bold text-accent">Calculador Pecán</h1>
+                <p className="text-[13px] leading-tight m-0 text--foreground">Gestión de Costos</p>
               </div>
             </div>
           )}
-          {!open && <Sprout className="h-6 w-6 text-sidebar-primary mx-auto" />}
+          {!open && <PecanLogoIcon className="h-8 w-[20px] mx-auto" />}
         </div>
 
         {/* Menú Principal */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-foreground/70">Menú Principal</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-sidebar-foreground">Menú Principal</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => (
@@ -135,8 +156,8 @@ export function AppSidebar() {
                     <NavLink
                       to={item.url}
                       end={item.url === "/dashboard"}
-                      className="hover:bg-sidebar-accent transition-colors no-underline"
-                      activeClassName="bg-sidebar-accent text-sidebar-primary font-semibold no-underline"
+                      className="hover:bg-accent/50 transition-colors no-underline"
+                      activeClassName="bg-accent/50 text-sidebar-accent-foreground font-semibold no-underline"
                     >
                       <item.icon className="h-5 w-5" />
                       {open && <span className="ml-3">{item.title}</span>}
@@ -183,7 +204,7 @@ export function AppSidebar() {
         )}
 
         {/* Footer: Perfil de usuario */}
-        <div className="mt-auto p-3 border-t border-sidebar-border">
+        <div className="mt-auto p-3 ">
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>

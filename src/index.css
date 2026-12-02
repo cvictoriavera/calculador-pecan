@@ -9,8 +9,10 @@ All colors MUST be HSL.
 @layer base {
   :root {
     /* PecanManager Color System - AgroTech Theme */
-    --background: 30 67% 97%; /* cream */
-    --foreground: 6 5% 17%; /* dark-brown */
+    --background: 30 67% 97%;
+    /* cream */
+    --foreground: 6 5% 17%;
+    /* dark-brown */
 
     --card: 0 0% 100%;
     --card-foreground: 6 5% 17%;
@@ -18,39 +20,46 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 6 5% 17%;
 
-    --primary: 10 15% 31%; /* chocolate */
+    --primary: 10 14% 45%;
+    /* chocolate */
     --primary-foreground: 30 67% 97%;
 
-    --secondary: 39 85% 89%; /* beige */
+    --secondary: 39 85% 89%;
+    /* beige */
     --secondary-foreground: 6 5% 17%;
 
-    --muted: 39 85% 89%;
-    --muted-foreground: 10 14% 45%; /* cocoa */
+    --muted: 26 42% 80%;
+    --muted-foreground: 10 14% 45%;
+    /* cocoa */
 
-    --accent: 28 55% 52%; /* pecan */
+    --accent: 15 55% 52%;
+    /* pecan */
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --warning: 39 100% 49%; /* camel */
+    --warning: 39 100% 49%;
+    /* camel */
     --warning-foreground: 6 5% 17%;
 
-    --border: 10 14% 45%; /* cocoa */
+    --border: 10 14% 45%;
+    /* cocoa */
     --input: 39 85% 89%;
-    --ring: 28 55% 52%; /* pecan */
+    --ring: 28 55% 52%;
+    /* pecan */
 
     --radius: 0.75rem;
 
-    --sidebar-background: 6 5% 17%; /* dark-brown */
-    --sidebar-foreground: 30 67% 97%;
-    --sidebar-primary: 28 55% 52%; /* pecan */
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 10 15% 31%; /* chocolate */
-    --sidebar-accent-foreground: 30 67% 97%;
-    --sidebar-border: 10 14% 45%;
-    --sidebar-ring: 28 55% 52%;
-    
+    --sidebar-background: 26 42% 80%;
+    --sidebar-foreground: 13.7500 21.0526% 44.7059%;
+    --sidebar-primary: 10 14% 45%;
+    --sidebar-primary-foreground: 30 67% 97%;
+    --sidebar-accent: 26 42% 80%;
+    --sidebar-accent-foreground: 15 55% 52%;
+    --sidebar-border: 55 30% 92%;
+    --sidebar-ring: 15 34% 22%;
+
     /* Custom brand colors */
     --chocolate: 10 15% 31%;
     --cocoa: 10 14% 45%;
@@ -82,7 +91,7 @@ All colors MUST be HSL.
     --popover: 22 15% 16%;
     --popover-foreground: 30 25% 97%;
 
-    --primary: 22 33% 65%;
+    --primary: 24 14% 72%;
     --primary-foreground: 22 14% 11%;
 
     --secondary: 21 15% 24%;
@@ -91,7 +100,7 @@ All colors MUST be HSL.
     --muted: 21 14% 22%;
     --muted-foreground: 24 14% 72%;
 
-    --accent: 18 26% 52%;
+    --accent: 14.7692 63.1068% 59.6078%;
     --accent-foreground: 30 33% 94%;
 
     --destructive: 0 62.8% 45%;
@@ -124,9 +133,10 @@ All colors MUST be HSL.
 }
 
 @layer base {
-  
 
-  html, body {
+
+  html,
+  body {
     margin: 0 !important;
     padding: 0 !important;
     color: hsl(var(--foreground));

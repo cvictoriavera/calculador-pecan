@@ -10,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { useApp } from "@/contexts/AppContext";
@@ -148,17 +147,19 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle className="text-xl font-bold text-foreground">
+      <SheetContent className="w-full sm:max-w-2xl overflow-y-auto bg-background">
+        <SheetHeader className="pb-4 border-b border-stone-200/60 dark:border-border">
+          <SheetTitle className="text-base md:text-lg font-bold tracking-tight text-primary dark:text-foreground">
             Editar Producción {targetYear}
           </SheetTitle>
         </SheetHeader>
 
-        <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6 mt-6">
+        <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-5 mt-5">
           {/* Precio de Venta */}
-          <div>
-            <Label>Precio de Venta (USD/Kg)</Label>
+          <div className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card">
+            <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+              Precio de Venta (USD/Kg)
+            </Label>
             <Controller
               name="precioPromedio"
               control={control}
@@ -171,7 +172,7 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
               )}
             />
             {errors.precioPromedio && (
-              <p className="text-sm text-destructive mt-1">
+              <p className="text-xs text-destructive mt-1.5">
                 {errors.precioPromedio.message}
               </p>
             )}
@@ -183,22 +184,22 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
               {/* Montes Productivos */}
               {montesProductivos.length > 0 && (
                 <div>
-                  <h4 className="text-sm font-medium text-muted-foreground mb-3">
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2.5">
                     Montes Productivos ({">"}6 años)
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {montesProductivos.map((monte) => {
                       const index = montesDisponibles.findIndex(m => m.id === monte.id);
                       return (
                         <div
                           key={monte.id}
-                          className="flex items-center gap-4 p-3 border rounded-lg bg-card"
+                          className="flex items-center gap-3.5 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card"
                         >
-                          <div className="flex-1">
-                            <p className="font-medium text-foreground">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-primary dark:text-foreground truncate">
                               {monte.nombre}
                             </p>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-xs text-muted-foreground tabular-nums">
                               {monte.hectareas} ha · {monte.edad} años
                             </p>
                           </div>
@@ -225,11 +226,11 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
 
               {/* Montes Jóvenes - Collapsible */}
               {montesJovenes.length > 0 && (
-                <div className="border-t pt-4">
+                <div className="border-t border-stone-200/60 dark:border-border pt-3">
                   <Button
                     type="button"
                     variant="ghost"
-                    className="w-full justify-between text-muted-foreground"
+                    className="w-full justify-between rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
                     onClick={() => setShowJovenes(!showJovenes)}
                   >
                     <span>
@@ -243,7 +244,7 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
                   </Button>
 
                   {showJovenes && (
-                    <div className="space-y-3 mt-3">
+                    <div className="space-y-2.5 mt-3">
                       <p className="text-xs text-muted-foreground">
                         Producción temprana si aplica
                       </p>
@@ -252,18 +253,18 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
                         return (
                           <div
                             key={monte.id}
-                            className="flex items-center gap-4 p-3 border rounded-lg bg-muted/30"
+                            className="flex items-center gap-3.5 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-muted/35 dark:bg-card/60"
                           >
-                            <div className="flex-1">
+                            <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2">
-                                <p className="font-medium text-foreground">
+                                <p className="text-sm font-semibold text-primary dark:text-foreground truncate">
                                   {monte.nombre}
                                 </p>
-                                <Badge variant="secondary" className="text-xs">
+                                <Badge variant="secondary" className="text-[11px] font-medium">
                                   Joven
                                 </Badge>
                               </div>
-                              <p className="text-sm text-muted-foreground">
+                              <p className="text-xs text-muted-foreground tabular-nums">
                                 {monte.hectareas} ha · {monte.edad} años
                               </p>
                             </div>
@@ -290,9 +291,11 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
               )}
             </div>
           ) : (
-            <div className="space-y-6">
-              <div>
-                <Label>Peso Total Recolectado (Kg)</Label>
+            <div className="space-y-5">
+              <div className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card">
+                <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                  Peso Total Recolectado (Kg)
+                </Label>
                 <Controller
                   name="pesoTotal"
                   control={control}
@@ -320,21 +323,21 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
                           setValue("produccionPorMonte", newProduccionPorMonte);
                         }
                       }}
-                      className="text-lg h-12"
+                      className="h-11 text-base font-semibold tabular-nums"
                     />
                   )}
                 />
               </div>
 
               <div>
-                <Label className="mb-3 block">
+                <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-2.5 block">
                   ¿Qué montes contribuyeron a esta cosecha?
                 </Label>
-                <div className="space-y-2 max-h-64 overflow-y-auto">
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                   {montesDisponibles.map((monte) => (
                     <div
                       key={monte.id}
-                      className="flex items-center gap-3 p-3 border rounded-lg"
+                      className="flex items-center gap-3 p-3 rounded-xl border border-stone-200/70 dark:border-border bg-card"
                     >
                       <Controller
                         name="montesSeleccionados"
@@ -353,28 +356,28 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
                           />
                         )}
                       />
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="font-medium text-foreground">
+                          <p className="text-sm font-semibold text-primary dark:text-foreground truncate">
                             {monte.nombre}
                           </p>
                           {monte.edad < 7 && (
-                            <Badge variant="secondary" className="text-xs">
+                            <Badge variant="secondary" className="text-[11px] font-medium">
                               Joven
                             </Badge>
                           )}
                         </div>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-xs text-muted-foreground tabular-nums">
                           {monte.hectareas} ha · {monte.edad} años
                         </p>
                       </div>
                       {watchedMontesSeleccionados?.includes(monte.id) && watchedPesoTotal > 0 && (
-                        <div className="text-right">
-                          <p className="font-medium text-accent">
+                        <div className="text-right shrink-0">
+                          <p className="text-sm font-bold text-accent tabular-nums">
                             {watchedProduccionPorMonte?.find((p) => p?.monteId === monte.id)?.kgRecolectados?.toLocaleString() || 0}{" "}
                             Kg
                           </p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground">
                             Proporcional
                           </p>
                         </div>
@@ -387,31 +390,35 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
           )}
 
           {/* Resumen de Facturación */}
-          <Card className="bg-secondary/30">
-            <CardContent className="p-4 space-y-2">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Producción Total</span>
-                <span className="font-medium">{totalKg.toLocaleString()} Kg</span>
-              </div>
-              <div className="flex justify-between text-lg font-bold border-t pt-2">
-                <span className="text-foreground">Total Facturado</span>
-                <span className="text-accent">{formatCurrency(facturacionEstimada, true)}</span>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border space-y-2">
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-muted-foreground">Producción Total</span>
+              <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+                {totalKg.toLocaleString()} Kg
+              </span>
+            </div>
+            <div className="flex justify-between items-center border-t border-primary/15 dark:border-border pt-2.5">
+              <span className="text-sm font-semibold text-primary dark:text-muted-foreground">
+                Total Facturado
+              </span>
+              <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
+                {formatCurrency(facturacionEstimada, true)}
+              </span>
+            </div>
+          </div>
 
           {/* Tabla de Facturación por Monte */}
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border border-stone-200/70 dark:border-border bg-card overflow-hidden">
             <table className="w-full">
-              <thead className="bg-muted">
+              <thead className="bg-muted/60">
                 <tr>
-                  <th className="text-left p-3 text-sm font-semibold text-muted-foreground">
+                  <th className="text-left p-3 text-xs font-semibold text-muted-foreground">
                     Monte
                   </th>
-                  <th className="text-right p-3 text-sm font-semibold text-muted-foreground">
+                  <th className="text-right p-3 text-xs font-semibold text-muted-foreground">
                     Producción (Kg)
                   </th>
-                  <th className="text-right p-3 text-sm font-semibold text-muted-foreground">
+                  <th className="text-right p-3 text-xs font-semibold text-muted-foreground">
                     Facturación
                   </th>
                 </tr>
@@ -420,19 +427,19 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
                 {watchedProduccionPorMonte
                   .filter((p) => p?.kgRecolectados > 0)
                   .map((prod) => (
-                    <tr key={prod?.monteId} className="border-t">
-                      <td className="p-3 text-sm font-medium text-foreground">
+                    <tr key={prod?.monteId} className="border-t border-stone-200/60 dark:border-border">
+                      <td className="p-3 text-sm font-semibold text-primary dark:text-foreground">
                         {prod?.nombre}
                         {prod?.edad < 7 && (
-                          <Badge variant="secondary" className="ml-2 text-xs">
+                          <Badge variant="secondary" className="ml-2 text-[11px] font-medium">
                             Joven
                           </Badge>
                         )}
                       </td>
-                      <td className="p-3 text-sm text-right text-foreground">
+                      <td className="p-3 text-sm text-right text-primary dark:text-foreground tabular-nums">
                         {prod?.kgRecolectados.toLocaleString()}
                       </td>
-                      <td className="p-3 text-sm text-right text-accent font-medium">
+                      <td className="p-3 text-sm text-right text-accent font-semibold tabular-nums">
                         {formatCurrency((prod?.kgRecolectados || 0) * (watchedValues?.precioPromedio || 0), true)}
                       </td>
                     </tr>
@@ -442,11 +449,20 @@ export const EditarProduccionForm = React.memo<EditarProduccionProps>(function E
           </div>
 
           {/* Botón de Guardar */}
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+              disabled={isSaving}
+            >
+              Cancelar
+            </Button>
             <Button
               type="submit"
-              className="bg-accent hover:bg-accent/90"
-              disabled={isSaving} // <--- Deshabilitar
+              className="rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+              disabled={isSaving}
             >
               {isSaving ? (
                 <>

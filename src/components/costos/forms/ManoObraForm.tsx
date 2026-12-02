@@ -231,12 +231,12 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
 
   if (isQuickMode) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Mode switch - only show for new entries */}
         {!initialData && (
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+          <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
             <div>
-              <Label className="text-sm font-medium">Modo de Carga</Label>
+              <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
               <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
             </div>
             <Switch
@@ -247,47 +247,62 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
         )}
 
         <div className="text-center">
-          <h3 className="text-lg font-semibold mb-2">Carga Rápida de Mano de Obra</h3>
-          <p className="text-sm text-muted-foreground">
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground mb-1">
+            Carga Rápida de Mano de Obra
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Ingresa el total de costos de mano de obra en el año
           </p>
         </div>
 
         {/* Quick form */}
-        <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Total Anual de Mano de Obra</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label>Total costo de mano de obra</Label>
-                <CurrencyInput
-                  value={quickTotal || ""}
-                  onChange={setQuickTotal}
-                  placeholder="0"
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <Card className="shadow-sm">
+          <CardHeader className="p-4 pb-3">
+            <CardTitle className="text-sm font-bold text-primary dark:text-foreground">
+              Total Anual de Mano de Obra
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 pt-0 space-y-4">
+            <div>
+              <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                Total costo de mano de obra
+              </Label>
+              <CurrencyInput
+                value={quickTotal || ""}
+                onChange={setQuickTotal}
+                placeholder="0"
+              />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Total */}
-        <div className="p-4 bg-primary/10 rounded-lg">
-          <div className="flex justify-between items-center">
-            <span className="font-medium">Total Mano de Obra:</span>
-            <span className="text-xl font-bold text-primary">
+        <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-sm font-semibold text-primary dark:text-muted-foreground">
+              Total Mano de Obra:
+            </span>
+            <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
               {formatCurrency(quickTotal, true)}
             </span>
           </div>
         </div>
 
         {/* Buttons */}
-        <div className="flex gap-3 pt-4">
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+        <div className="flex gap-3 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
-          <Button onClick={() => handleQuickSave()} className="flex-1" disabled={quickTotal === 0}>
+          <Button
+            onClick={() => handleQuickSave()}
+            className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+            disabled={quickTotal === 0}
+          >
             Guardar
           </Button>
         </div>
@@ -296,12 +311,12 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Mode switch - only show for new entries */}
       {!initialData && (
-        <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+        <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
           <div>
-            <Label className="text-sm font-medium">Modo de Carga</Label>
+            <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
             <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
           </div>
           <Switch
@@ -313,26 +328,28 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
 
       {/* Header */}
       <div className="text-center">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs sm:text-sm text-muted-foreground">
           Gestiona el personal y calcula costos anuales incluyendo aguinaldo y cargas sociales
         </p>
       </div>
 
       {/* Staff List */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Personal</CardTitle>
+      <Card className="shadow-sm">
+        <CardHeader className="p-4 pb-3">
+          <CardTitle className="text-sm font-bold text-primary dark:text-foreground">Personal</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="p-4 pt-0 space-y-4">
           {staffList.map((member) => {
             const calculations = calculateStaffMemberTotal(member);
             return (
-              <div key={member.id} className="p-4 border border-border rounded-lg space-y-3 bg-secondary/30">
-                <div className="flex justify-between items-start">
+              <div key={member.id} className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-muted/35 dark:bg-background/50 space-y-3">
+                <div className="flex justify-between items-start gap-2">
                   <div className="flex-1 space-y-3">
                     {/* Role */}
                     <div>
-                      <Label className="text-xs">Rol/Puesto</Label>
+                      <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                        Rol/Puesto
+                      </Label>
                       <Select
                         value={member.role}
                         onValueChange={(value) => updateStaffMember(member.id, { role: value })}
@@ -357,9 +374,11 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
                     </div>
 
                     {/* Salary and People Count */}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <Label className="text-xs">Sueldo Base Mensual</Label>
+                        <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                          Sueldo Base Mensual
+                        </Label>
                         <CurrencyInput
                           value={member.salary_base || ''}
                           onChange={(value) => updateStaffMember(member.id, { salary_base: value })}
@@ -367,7 +386,9 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
                         />
                       </div>
                       <div>
-                        <Label className="text-xs">Cantidad de Personas</Label>
+                        <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                          Cantidad de Personas
+                        </Label>
                         <Input
                           type="number"
                           value={member.people_count || ''}
@@ -379,9 +400,11 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
                     </div>
 
                     {/* Social Tax and Aguinaldo */}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <Label className="text-xs">Cargas Sociales (%)</Label>
+                        <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                          Cargas Sociales (%)
+                        </Label>
                         <Input
                           type="number"
                           value={member.social_tax_pct || ''}
@@ -390,7 +413,9 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
                         />
                       </div>
                       <div>
-                        <Label className="text-xs">Aguinaldo Anual por Persona</Label>
+                        <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                          Aguinaldo Anual por Persona
+                        </Label>
                         <CurrencyInput
                           value={member.apply_aguinaldo || ''}
                           onChange={(value) => updateStaffMember(member.id, { apply_aguinaldo: value })}
@@ -400,15 +425,19 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
                     </div>
 
                     {/* Calculations Display */}
-                    <div className="p-3 bg-primary/5 rounded border">
-                      <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="p-3 rounded-lg bg-primary/5 dark:bg-card border border-stone-200/70 dark:border-border">
+                      <div className="grid grid-cols-2 gap-3 text-xs sm:text-sm">
                         <div>
-                          <span className="text-muted-foreground">Mensual (base + cargas):</span>
-                          <div className="font-semibold">{formatCurrency(calculations.monthly_total, true)}</div>
+                          <span className="text-xs text-muted-foreground block">Mensual (base + cargas)</span>
+                          <div className="font-bold text-primary dark:text-foreground tabular-nums mt-0.5">
+                            {formatCurrency(calculations.monthly_total, true)}
+                          </div>
                         </div>
                         <div>
-                          <span className="text-muted-foreground">Anual total:</span>
-                          <div className="font-semibold">{formatCurrency(calculations.annual_total, true)}</div>
+                          <span className="text-xs text-muted-foreground block">Anual total</span>
+                          <div className="font-bold text-primary dark:text-foreground tabular-nums mt-0.5">
+                            {formatCurrency(calculations.annual_total, true)}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -418,7 +447,7 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="text-destructive hover:text-destructive ml-2"
+                    className="h-9 w-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
                     onClick={() => removeStaffMember(member.id)}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -428,7 +457,12 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
             );
           })}
 
-          <Button type="button" variant="outline" onClick={addStaffMember} className="w-full">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={addStaffMember}
+            className="w-full rounded-xl border-dashed border-stone-300 dark:border-border bg-transparent hover:bg-muted/60 text-primary dark:text-foreground text-sm"
+          >
             <Plus className="h-4 w-4 mr-2" />
             Agregar Personal
           </Button>
@@ -436,14 +470,16 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
       </Card>
 
       {/* Global Costs */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Costos Adicionales</CardTitle>
+      <Card className="shadow-sm">
+        <CardHeader className="p-4 pb-3">
+          <CardTitle className="text-sm font-bold text-primary dark:text-foreground">Costos Adicionales</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+        <CardContent className="p-4 pt-0 space-y-4">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Horas Extras Mensuales Estimadas</Label>
+              <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                Horas Extras Mensuales Estimadas
+              </Label>
               <CurrencyInput
                 value={globals.overtime_monthly_est || ''}
                 onChange={(value) => setGlobals(prev => ({ ...prev, overtime_monthly_est: value }))}
@@ -451,7 +487,9 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
               />
             </div>
             <div>
-              <Label>Gastos del Personal (Anuales)</Label>
+              <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                Gastos del Personal (Anuales)
+              </Label>
               <CurrencyInput
                 value={globals.personnel_expenses_yearly || ''}
                 onChange={(value) => setGlobals(prev => ({ ...prev, personnel_expenses_yearly: value }))}
@@ -466,28 +504,43 @@ export default function ManoObraForm({ onSave, onCancel, initialData }: ManoObra
       </Card>
 
       {/* Total Summary */}
-      <div className="p-4 bg-primary/10 rounded-lg">
+      <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
         <div className="space-y-2">
-          <div className="flex justify-between">
-            <span>Nómina mensual total:</span>
-            <span className="font-semibold">{formatCurrency(totals.total_monthly_payroll, true)}</span>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-muted-foreground">Nómina mensual total:</span>
+            <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+              {formatCurrency(totals.total_monthly_payroll, true)}
+            </span>
           </div>
-          <div className="flex justify-between">
-            <span>Gastos anuales del personal:</span>
-            <span className="font-semibold">{formatCurrency(globals.personnel_expenses_yearly, true)}</span>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-muted-foreground">Gastos anuales del personal:</span>
+            <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+              {formatCurrency(globals.personnel_expenses_yearly, true)}
+            </span>
           </div>
-          <div className="flex justify-between border-t pt-2 font-bold text-lg">
-            <span>Costo Total Anual:</span>
-            <span>{formatCurrency(totals.total_annual_gross, true)}</span>
+          <div className="flex justify-between items-center border-t border-primary/15 dark:border-border pt-2.5">
+            <span className="text-sm font-semibold text-primary dark:text-muted-foreground">Costo Total Anual:</span>
+            <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
+              {formatCurrency(totals.total_annual_gross, true)}
+            </span>
           </div>
         </div>
       </div>
 
-      <div className="flex gap-3 pt-4">
-        <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+      <div className="flex gap-3 pt-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+        >
           Cancelar
         </Button>
-        <Button onClick={handleSave} className="flex-1" disabled={staffList.length === 0}>
+        <Button
+          onClick={handleSave}
+          className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+          disabled={staffList.length === 0}
+        >
           Guardar
         </Button>
       </div>

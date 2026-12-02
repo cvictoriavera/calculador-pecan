@@ -13,7 +13,7 @@ const tiposCombustible = [
     id: "tractores",
     label: "Tractores",
     icon: Tractor,
-    color: "bg-green-600",
+    color: "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400",
     subtype: "machinery",
     description: "Maquinaria agrícola - mantenimiento basado en combustible",
   },
@@ -21,7 +21,7 @@ const tiposCombustible = [
     id: "vehiculos",
     label: "Vehículos/Rodados",
     icon: Truck,
-    color: "bg-blue-600",
+    color: "bg-sky-500/15 text-sky-700 dark:bg-sky-500/20 dark:text-sky-400",
     subtype: "vehicles",
     description: "Flota de vehículos - mantenimiento basado en valor",
   },
@@ -29,7 +29,7 @@ const tiposCombustible = [
     id: "riego",
     label: "Riego",
     icon: Droplets,
-    color: "bg-cyan-600",
+    color: "bg-cyan-500/15 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-400",
     subtype: "irrigation",
     description: "Combustible para sistemas de riego",
   },
@@ -37,7 +37,7 @@ const tiposCombustible = [
     id: "otros",
     label: "Otros",
     icon: MoreHorizontal,
-    color: "bg-gray-600",
+    color: "bg-stone-500/15 text-stone-700 dark:bg-stone-500/25 dark:text-stone-300",
     subtype: "other",
     description: "Otros usos de combustible",
   },
@@ -424,12 +424,12 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
 
   if (isQuickMode) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Mode switch - only show for new entries if no detailed records exist */}
         {!initialData && !hasDetailedRecords && (
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+          <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
             <div>
-              <Label className="text-sm font-medium">Modo de Carga</Label>
+              <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
               <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
             </div>
             <Switch
@@ -440,21 +440,27 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
         )}
 
         <div className="text-center">
-          <h3 className="text-lg font-semibold mb-2">Carga Rápida de Combustible</h3>
-          <p className="text-sm text-muted-foreground">
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground mb-1">
+            Carga Rápida de Combustible
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Ingresa el total de combustible usado en el año
           </p>
         </div>
 
         {/* Quick form */}
         <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Total Anual de Combustible</CardTitle>
+          <Card className="shadow-sm">
+            <CardHeader className="p-4 pb-3">
+              <CardTitle className="text-sm font-bold text-primary dark:text-foreground">
+                Total Anual de Combustible
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-4 pt-0 space-y-4">
               <div>
-                <Label>Total costo de combustible</Label>
+                <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                  Total costo de combustible
+                </Label>
                 <CurrencyInput
                   value={quickTotal || ""}
                   onChange={setQuickTotal}
@@ -466,17 +472,19 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
 
           {/* Reference list */}
           <div>
-            <Label className="text-sm font-medium mb-2 block">Tipos de combustible de referencia</Label>
-            <div className="grid grid-cols-2 gap-4">
+            <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-2 block">
+              Tipos de combustible de referencia
+            </Label>
+            <div className="grid grid-cols-2 gap-3">
               {tiposCombustible.map((tipo) => {
                 const IconComponent = tipo.icon;
                 return (
-                  <div key={tipo.id} className="flex items-center gap-3 p-3 border border-border rounded-lg bg-secondary/30">
-                    <div className={`p-2 rounded-lg ${tipo.color} text-white flex-shrink-0`}>
+                  <div key={tipo.id} className="flex items-center gap-3 p-3 rounded-xl border border-stone-200/70 dark:border-border bg-card">
+                    <div className={`p-2 rounded-xl ${tipo.color} flex-shrink-0`}>
                       <IconComponent className="h-4 w-4" />
                     </div>
-                    <div className="flex-1">
-                      <span className="font-medium text-sm">{tipo.label}</span>
+                    <div className="flex-1 min-w-0">
+                      <span className="font-semibold text-sm text-primary dark:text-foreground block">{tipo.label}</span>
                       <p className="text-xs text-muted-foreground">{tipo.description}</p>
                     </div>
                   </div>
@@ -487,21 +495,30 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
         </div>
 
         {/* Total */}
-        <div className="p-4 bg-primary/10 rounded-lg">
-          <div className="flex justify-between items-center">
-            <span className="font-medium">Total Combustible:</span>
-            <span className="text-xl font-bold text-primary">
+        <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-sm font-semibold text-primary dark:text-muted-foreground">Total Combustible:</span>
+            <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
               {formatCurrency(quickTotal, true)}
             </span>
           </div>
         </div>
 
         {/* Buttons */}
-        <div className="flex gap-3 pt-4">
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+        <div className="flex gap-3 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
-          <Button onClick={() => handleQuickSave()} className="flex-1" disabled={quickTotal === 0}>
+          <Button
+            onClick={() => handleQuickSave()}
+            className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+            disabled={quickTotal === 0}
+          >
             Guardar
           </Button>
         </div>
@@ -511,12 +528,12 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
 
   if (currentStep === 'selection') {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Mode switch - only show for new entries if no detailed records exist */}
         {!initialData && !hasDetailedRecords && (
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+          <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
             <div>
-              <Label className="text-sm font-medium">Modo de Carga</Label>
+              <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
               <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
             </div>
             <Switch
@@ -527,13 +544,15 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
         )}
 
         <div className="text-center">
-          <h3 className="text-lg font-semibold mb-2">Seleccionar Tipo de Combustible</h3>
-          <p className="text-sm text-muted-foreground">
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground mb-1">
+            Seleccionar Tipo de Combustible
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Elige el tipo de combustible que deseas registrar
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           {tiposCombustible.map((tipo) => {
             const IconComponent = tipo.icon;
             const isAlreadyRegistered = existingCosts?.some(
@@ -544,20 +563,20 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                 key={tipo.id}
                 onClick={() => handleTypeSelect(tipo)}
                 disabled={isAlreadyRegistered}
-                className={`flex flex-col items-center gap-3 p-6 rounded-lg border text-center transition-colors ${
+                className={`flex flex-col items-center gap-3 p-5 rounded-xl border text-center transition-colors ${
                   isAlreadyRegistered
-                    ? "border-border/50 bg-secondary/20 text-muted-foreground cursor-not-allowed opacity-50"
-                    : "border-border hover:bg-secondary/50 text-foreground"
+                    ? "border-stone-200/50 dark:border-border/50 bg-muted/40 dark:bg-muted/20 text-muted-foreground cursor-not-allowed opacity-60"
+                    : "border-stone-200/70 dark:border-border bg-card hover:bg-muted/60 hover:border-primary/40 dark:hover:bg-muted/50 text-foreground shadow-2xs"
                 }`}
               >
-                <div className={`p-3 rounded-lg ${isAlreadyRegistered ? "bg-muted text-muted-foreground" : `${tipo.color} text-white`}`}>
-                  <IconComponent className="h-6 w-6" />
+                <div className={`p-3 rounded-xl ${isAlreadyRegistered ? "bg-muted text-muted-foreground" : tipo.color}`}>
+                  <IconComponent className="h-5 w-5" />
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="font-medium text-sm">{tipo.label}</span>
+                  <span className="font-semibold text-sm text-primary dark:text-foreground">{tipo.label}</span>
                   <p className="text-xs text-muted-foreground mt-1">{tipo.description}</p>
                   {isAlreadyRegistered && (
-                    <span className="text-[10px] text-muted-foreground mt-2 bg-secondary px-1.5 py-0.5 rounded border border-border/50 font-normal">
+                    <span className="text-[11px] text-muted-foreground mt-2 bg-muted px-2 py-0.5 rounded-full border border-stone-200/70 dark:border-border font-medium">
                       Ya registrado
                     </span>
                   )}
@@ -567,8 +586,13 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
           })}
         </div>
 
-        <div className="flex gap-3 pt-4">
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+        <div className="flex gap-3 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
         </div>
@@ -581,12 +605,12 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
   const IconComponent = selectedType.icon;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Mode switch - only show for new entries if no detailed records exist */}
       {!initialData && !hasDetailedRecords && (
-        <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+        <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
           <div>
-            <Label className="text-sm font-medium">Modo de Carga</Label>
+            <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
             <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
           </div>
           <Switch
@@ -597,31 +621,42 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
       )}
 
       {/* Header with back button */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {!initialData && (
-          <Button variant="ghost" size="icon" onClick={handleBack}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleBack}
+            className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Button>
         )}
-        <div className="flex items-center gap-2">
-          <div className={`p-2 rounded-lg ${selectedType.color} text-white`}>
-            <IconComponent className="h-5 w-5" />
+        <div className="flex items-center gap-2.5">
+          <div className={`p-2 rounded-xl ${selectedType.color}`}>
+            <IconComponent className="h-4 w-4" />
           </div>
-          <h3 className="text-lg font-semibold">{selectedType.label}</h3>
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground">
+            {selectedType.label}
+          </h3>
         </div>
       </div>
 
       {/* Form content based on selected type */}
       {selectedType.subtype === 'machinery' && (
         <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Combustible para Tractores</CardTitle>
+          <Card className="shadow-sm">
+            <CardHeader className="p-4 pb-3">
+              <CardTitle className="text-sm font-bold text-primary dark:text-foreground">
+                Combustible para Tractores
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <CardContent className="p-4 pt-0 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Litros de combustible</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Litros de combustible
+                  </Label>
                   <Input
                     type="number"
                     value={machineryData.fuel_liters || ''}
@@ -630,7 +665,9 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                   />
                 </div>
                 <div>
-                  <Label>Precio por litro</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Precio por litro
+                  </Label>
                   <CurrencyInput
                     value={machineryData.fuel_price || ''}
                     onChange={(value) => setMachineryData(prev => ({ ...prev, fuel_price: value }))}
@@ -639,9 +676,11 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Mantenimiento (% del combustible)</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Mantenimiento (% del combustible)
+                  </Label>
                   <Input
                     type="number"
                     value={machineryData.maint_pct_of_fuel || ''}
@@ -650,7 +689,9 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                   />
                 </div>
                 <div>
-                  <Label>Lubricantes (% del mantenimiento)</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Lubricantes (% del mantenimiento)
+                  </Label>
                   <Input
                     type="number"
                     value={machineryData.lubricant_pct_of_maint || ''}
@@ -663,26 +704,34 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
           </Card>
 
           {/* Preview calculations */}
-          <div className="p-4 bg-primary/10 rounded-lg">
+          <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
             {(() => {
               const breakdown = calculateMachineryTotal();
               return (
                 <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span>Costo de combustible:</span>
-                    <span>{formatCurrency(breakdown.fuel_cost, true)}</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Costo de combustible:</span>
+                    <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+                      {formatCurrency(breakdown.fuel_cost, true)}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Mantenimiento:</span>
-                    <span>{formatCurrency(breakdown.maint_cost, true)}</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Mantenimiento:</span>
+                    <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+                      {formatCurrency(breakdown.maint_cost, true)}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Lubricantes:</span>
-                    <span>{formatCurrency(breakdown.lubricant_cost, true)}</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Lubricantes:</span>
+                    <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+                      {formatCurrency(breakdown.lubricant_cost, true)}
+                    </span>
                   </div>
-                  <div className="flex justify-between font-bold border-t pt-2">
-                    <span>Total:</span>
-                    <span>{formatCurrency(breakdown.total, true)}</span>
+                  <div className="flex justify-between items-center border-t border-primary/15 dark:border-border pt-2.5">
+                    <span className="text-sm font-semibold text-primary dark:text-muted-foreground">Total:</span>
+                    <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
+                      {formatCurrency(breakdown.total, true)}
+                    </span>
                   </div>
                 </div>
               );
@@ -693,16 +742,20 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
 
       {selectedType.subtype === 'vehicles' && (
         <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Flota de Vehículos</CardTitle>
+          <Card className="shadow-sm">
+            <CardHeader className="p-4 pb-3">
+              <CardTitle className="text-sm font-bold text-primary dark:text-foreground">
+                Flota de Vehículos
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-4 pt-0 space-y-4">
               {/* Fleet list */}
               <div>
-                <Label className="text-sm font-semibold mb-2 block">Vehículos en la flota</Label>
+                <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-2 block">
+                  Vehículos en la flota
+                </Label>
                 {vehiclesData.fleet_list.map((vehicle: FleetVehicle) => (
-                  <div key={vehicle.id} className="flex gap-2 items-center mb-2 p-2 bg-secondary/30 rounded">
+                  <div key={vehicle.id} className="flex gap-2 items-center mb-2 p-2.5 rounded-xl border border-stone-200/70 dark:border-border bg-muted/35 dark:bg-background/50">
                     <Input
                       placeholder="Nombre del vehículo"
                       value={vehicle.name}
@@ -720,21 +773,28 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                       variant="ghost"
                       size="icon"
                       onClick={() => removeVehicle(vehicle.id)}
-                      className="text-destructive"
+                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 ))}
-                <Button type="button" variant="outline" onClick={addVehicle} className="w-full">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={addVehicle}
+                  className="w-full rounded-xl border-dashed border-stone-300 dark:border-border bg-transparent hover:bg-muted/60 text-primary dark:text-foreground text-sm"
+                >
                   <Plus className="h-4 w-4 mr-2" />
                   Agregar Vehículo
                 </Button>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Litros de combustible</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Litros de combustible
+                  </Label>
                   <Input
                     type="number"
                     value={vehiclesData.fuel_liters || ''}
@@ -743,7 +803,9 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                   />
                 </div>
                 <div>
-                  <Label>Precio por litro</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Precio por litro
+                  </Label>
                   <CurrencyInput
                     value={vehiclesData.fuel_price || ''}
                     onChange={(value) => setVehiclesData(prev => ({ ...prev, fuel_price: value }))}
@@ -752,9 +814,11 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <Label>Impuestos (%)</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Impuestos (%)
+                  </Label>
                   <Input
                     type="number"
                     value={vehiclesData.tax_pct || ''}
@@ -763,7 +827,9 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                   />
                 </div>
                 <div>
-                  <Label>Seguro (%)</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Seguro (%)
+                  </Label>
                   <Input
                     type="number"
                     value={vehiclesData.insurance_pct || ''}
@@ -772,7 +838,9 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                   />
                 </div>
                 <div>
-                  <Label>Mantenimiento (%)</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Mantenimiento (%)
+                  </Label>
                   <Input
                     type="number"
                     value={vehiclesData.maint_pct || ''}
@@ -785,34 +853,46 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
           </Card>
 
           {/* Preview calculations */}
-          <div className="p-4 bg-primary/10 rounded-lg">
+          <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
             {(() => {
               const breakdown = calculateVehiclesTotal();
               return (
                 <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span>Valor total de flota:</span>
-                    <span>{formatCurrency(breakdown.total_fleet_value, true)}</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Valor total de flota:</span>
+                    <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+                      {formatCurrency(breakdown.total_fleet_value, true)}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Costo de combustible:</span>
-                    <span>{formatCurrency(breakdown.fuel_cost, true)}</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Costo de combustible:</span>
+                    <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+                      {formatCurrency(breakdown.fuel_cost, true)}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Impuestos:</span>
-                    <span>{formatCurrency(breakdown.tax_cost, true)}</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Impuestos:</span>
+                    <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+                      {formatCurrency(breakdown.tax_cost, true)}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Seguro:</span>
-                    <span>{formatCurrency(breakdown.insurance_cost, true)}</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Seguro:</span>
+                    <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+                      {formatCurrency(breakdown.insurance_cost, true)}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Mantenimiento:</span>
-                    <span>{formatCurrency(breakdown.maint_cost, true)}</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Mantenimiento:</span>
+                    <span className="font-semibold text-primary dark:text-foreground tabular-nums">
+                      {formatCurrency(breakdown.maint_cost, true)}
+                    </span>
                   </div>
-                  <div className="flex justify-between font-bold border-t pt-2">
-                    <span>Total:</span>
-                    <span>{formatCurrency(breakdown.total, true)}</span>
+                  <div className="flex justify-between items-center border-t border-primary/15 dark:border-border pt-2.5">
+                    <span className="text-sm font-semibold text-primary dark:text-muted-foreground">Total:</span>
+                    <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
+                      {formatCurrency(breakdown.total, true)}
+                    </span>
                   </div>
                 </div>
               );
@@ -823,16 +903,18 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
 
       {(selectedType.subtype === 'irrigation' || selectedType.subtype === 'other') && (
         <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">
+          <Card className="shadow-sm">
+            <CardHeader className="p-4 pb-3">
+              <CardTitle className="text-sm font-bold text-primary dark:text-foreground">
                 {selectedType.subtype === 'irrigation' ? 'Combustible para Riego' : 'Otros Usos de Combustible'}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <CardContent className="p-4 pt-0 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Litros de combustible</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Litros de combustible
+                  </Label>
                   <Input
                     type="number"
                     value={selectedType.subtype === 'irrigation' ? irrigationData.fuel_liters : otherData.fuel_liters || ''}
@@ -848,7 +930,9 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
                   />
                 </div>
                 <div>
-                  <Label>Precio por litro</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Precio por litro
+                  </Label>
                   <CurrencyInput
                     value={selectedType.subtype === 'irrigation' ? irrigationData.fuel_price : otherData.fuel_price || ''}
                     onChange={(value) => {
@@ -866,14 +950,16 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
           </Card>
 
           {/* Preview calculations */}
-          <div className="p-4 bg-primary/10 rounded-lg">
+          <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
             {(() => {
               const data = selectedType.subtype === 'irrigation' ? irrigationData : otherData;
               const total = calculateSimpleFuelTotal(data.fuel_liters, data.fuel_price);
               return (
-                <div className="flex justify-between font-bold">
-                  <span>Total:</span>
-                  <span>{formatCurrency(total, true)}</span>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-sm font-semibold text-primary dark:text-muted-foreground">Total:</span>
+                  <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
+                    {formatCurrency(total, true)}
+                  </span>
                 </div>
               );
             })()}
@@ -881,17 +967,30 @@ export default function CombustibleForm({ onSave, onCancel, initialData, existin
         </div>
       )}
 
-      <div className="flex gap-3 pt-4">
+      <div className="flex gap-3 pt-2">
         {initialData ? (
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
         ) : (
-          <Button type="button" variant="outline" onClick={handleBack} className="flex-1">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleBack}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Atrás
           </Button>
         )}
-        <Button onClick={handleSave} className="flex-1">
+        <Button
+          onClick={handleSave}
+          className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+        >
           Guardar
         </Button>
       </div>

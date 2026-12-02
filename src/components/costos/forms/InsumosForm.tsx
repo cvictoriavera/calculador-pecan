@@ -23,7 +23,7 @@ const tiposInsumo = [
     id: "fertilizantes-suelo",
     label: "Fertilizantes al suelo",
     icon: Sprout,
-    color: "bg-green-600",
+    color: "bg-green-500/15 text-green-700 dark:bg-green-500/20 dark:text-green-400",
     opciones: ["Fuente Nitrógeno", "Fósforo", "Potasio", "Zinc", "Orgánico"],
     esFertilizanteSuelo: true,
   },
@@ -31,7 +31,7 @@ const tiposInsumo = [
     id: "fertilizantes-foliares",
     label: "Fertilizantes foliares",
     icon: Leaf,
-    color: "bg-emerald-600",
+    color: "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400",
     opciones: ["Zinc", "Boro", "Calcio", "Fósforo", "Magnesio", "Potasio", "Cobre", "Níquel", "Hierro", "Nitrógeno"],
     esFertilizanteSuelo: false,
   },
@@ -39,7 +39,7 @@ const tiposInsumo = [
     id: "fungicidas",
     label: "Fungicidas",
     icon: Pill,
-    color: "bg-blue-600",
+    color: "bg-sky-500/15 text-sky-700 dark:bg-sky-500/20 dark:text-sky-400",
     opciones: ["Coadyuvantes", "Fungicida 1", "Fungicida 2", "Fungicida 3"],
     esFertilizanteSuelo: false,
   },
@@ -47,7 +47,7 @@ const tiposInsumo = [
     id: "herbicidas",
     label: "Herbicidas",
     icon: Zap,
-    color: "bg-orange-600",
+    color: "bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400",
     opciones: ["Glifosato", "Coadyuvante", "Herbicida 1", "Herbicida 2", "Herbicida 3"],
     esFertilizanteSuelo: false,
   },
@@ -55,7 +55,7 @@ const tiposInsumo = [
     id: "insecticidas",
     label: "Insecticidas",
     icon: Bug,
-    color: "bg-red-600",
+    color: "bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400",
     opciones: ["Insecticida 1", "Insecticida 2", "Insecticida 3"],
     esFertilizanteSuelo: false,
   },
@@ -63,7 +63,7 @@ const tiposInsumo = [
     id: "otros",
     label: "Otros",
     icon: MoreHorizontal,
-    color: "bg-gray-600",
+    color: "bg-stone-500/15 text-stone-700 dark:bg-stone-500/25 dark:text-stone-300",
     opciones: ["Inductor brotación", "Regulador crecimiento"],
     esFertilizanteSuelo: false,
   },
@@ -351,12 +351,12 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
 
   if (isQuickMode) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Mode switch - only show for new entries if no detailed records exist */}
         {!initialData && !hasDetailedRecords && (
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+          <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
             <div>
-              <Label className="text-sm font-medium">Modo de Carga</Label>
+              <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
               <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
             </div>
             <Switch
@@ -367,25 +367,27 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
         )}
 
         <div className="text-center">
-          <h3 className="text-lg font-semibold mb-2">Carga Rápida de Insumos</h3>
-          <p className="text-sm text-muted-foreground">
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground mb-1">
+            Carga Rápida de Insumos
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Ingresa los subtotales para cada tipo de insumo
           </p>
         </div>
 
         {/* Quick form */}
-        <div className="space-y-4">
+        <div className="space-y-2.5">
           {tiposInsumo.map((tipo) => {
             const IconComponent = tipo.icon;
             return (
-              <div key={tipo.id} className="flex items-center gap-4 p-4 border border-border rounded-lg">
-                <div className={`p-2 rounded-lg ${tipo.color} text-white flex-shrink-0`}>
-                  <IconComponent className="h-5 w-5" />
+              <div key={tipo.id} className="flex items-center gap-3.5 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
+                <div className={`p-2 rounded-xl ${tipo.color} flex-shrink-0`}>
+                  <IconComponent className="h-4 w-4" />
                 </div>
-                <div className="flex-1">
-                  <Label className="text-sm font-medium">{tipo.label}</Label>
+                <div className="flex-1 min-w-0">
+                  <Label className="text-sm font-semibold text-primary dark:text-foreground">{tipo.label}</Label>
                 </div>
-                <div className="w-32">
+                <div className="w-36">
                   <CurrencyInput
                     value={quickSubtotals[tipo.id] || ""}
                     onChange={(value) => handleQuickSubtotalChange(tipo.id, value)}
@@ -398,21 +400,30 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
         </div>
 
         {/* Total */}
-        <div className="p-4 bg-primary/10 rounded-lg">
-          <div className="flex justify-between items-center">
-            <span className="font-medium">Total Insumos:</span>
-            <span className="text-xl font-bold text-primary">
+        <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-sm font-semibold text-primary dark:text-muted-foreground">Total Insumos:</span>
+            <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
               {formatCurrency(quickTotal, true)}
             </span>
           </div>
         </div>
 
         {/* Buttons */}
-        <div className="flex gap-3 pt-4">
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+        <div className="flex gap-3 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
-          <Button onClick={handleQuickSave} className="flex-1" disabled={quickTotal === 0}>
+          <Button
+            onClick={handleQuickSave}
+            className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+            disabled={quickTotal === 0}
+          >
             Guardar
           </Button>
         </div>
@@ -422,12 +433,12 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
 
   if (currentStep === 'selection') {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Mode switch - only show for new entries if no detailed records exist */}
         {!initialData && !hasDetailedRecords && (
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+          <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
             <div>
-              <Label className="text-sm font-medium">Modo de Carga</Label>
+              <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
               <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
             </div>
             <Switch
@@ -438,13 +449,15 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
         )}
 
         <div className="text-center">
-          <h3 className="text-lg font-semibold mb-2">Seleccionar Tipo de Insumo</h3>
-          <p className="text-sm text-muted-foreground">
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground mb-1">
+            Seleccionar Tipo de Insumo
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Elige el tipo de insumo que deseas registrar
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           {tiposInsumo.map((tipo) => {
             const IconComponent = tipo.icon;
             const isAlreadyRegistered = existingCosts?.some(
@@ -455,19 +468,19 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
                 key={tipo.id}
                 onClick={() => handleTypeSelect(tipo)}
                 disabled={isAlreadyRegistered}
-                className={`flex flex-col items-center gap-3 p-6 rounded-lg border text-center transition-colors ${
+                className={`flex flex-col items-center gap-3 p-5 rounded-xl border text-center transition-colors ${
                   isAlreadyRegistered
-                    ? "border-border/50 bg-secondary/20 text-muted-foreground cursor-not-allowed opacity-50"
-                    : "border-border hover:bg-secondary/50 text-foreground"
+                    ? "border-stone-200/50 dark:border-border/50 bg-muted/40 dark:bg-muted/20 text-muted-foreground cursor-not-allowed opacity-60"
+                    : "border-stone-200/70 dark:border-border bg-card hover:bg-muted/60 hover:border-primary/40 dark:hover:bg-muted/50 text-foreground shadow-2xs"
                 }`}
               >
-                <div className={`p-3 rounded-lg ${isAlreadyRegistered ? "bg-muted text-muted-foreground" : `${tipo.color} text-white`}`}>
-                  <IconComponent className="h-6 w-6" />
+                <div className={`p-3 rounded-xl ${isAlreadyRegistered ? "bg-muted text-muted-foreground" : tipo.color}`}>
+                  <IconComponent className="h-5 w-5" />
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="font-medium text-sm">{tipo.label}</span>
+                  <span className="font-semibold text-sm text-primary dark:text-foreground">{tipo.label}</span>
                   {isAlreadyRegistered && (
-                    <span className="text-[10px] text-muted-foreground mt-1 bg-secondary px-1.5 py-0.5 rounded border border-border/50 font-normal">
+                    <span className="text-[11px] text-muted-foreground mt-1.5 bg-muted px-2 py-0.5 rounded-full border border-stone-200/70 dark:border-border font-medium">
                       Ya registrado
                     </span>
                   )}
@@ -477,8 +490,13 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
           })}
         </div>
 
-        <div className="flex gap-3 pt-4">
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+        <div className="flex gap-3 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
         </div>
@@ -491,12 +509,12 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
   const IconComponent = selectedType.icon;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Mode switch - only show for new entries if no detailed records exist */}
       {!initialData && !hasDetailedRecords && (
-        <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-secondary/30">
+        <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200/70 dark:border-border bg-card">
           <div>
-            <Label className="text-sm font-medium">Modo de Carga</Label>
+            <Label className="text-sm font-semibold text-primary dark:text-foreground">Modo de Carga</Label>
             <p className="text-xs text-muted-foreground">Activa para carga rápida</p>
           </div>
           <Switch
@@ -507,29 +525,38 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
       )}
 
       {/* Header with back button */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {!initialData && (
-          <Button variant="ghost" size="icon" onClick={handleBack}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleBack}
+            className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Button>
         )}
-        <div className="flex items-center gap-2">
-          <div className={`p-2 rounded-lg ${selectedType.color} text-white`}>
-            <IconComponent className="h-5 w-5" />
+        <div className="flex items-center gap-2.5">
+          <div className={`p-2 rounded-xl ${selectedType.color}`}>
+            <IconComponent className="h-4 w-4" />
           </div>
-          <h3 className="text-lg font-semibold">{selectedType.label}</h3>
+          <h3 className="text-base font-bold tracking-tight text-primary dark:text-foreground">
+            {selectedType.label}
+          </h3>
         </div>
       </div>
 
       {/* Items list */}
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         {items.map((item) => (
-          <div key={item.id} className="p-4 border border-border rounded-lg space-y-3 bg-secondary/30">
-            <div className="flex justify-between items-start">
+          <div key={item.id} className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card space-y-3">
+            <div className="flex justify-between items-start gap-2">
               <div className="flex-1 space-y-3">
                 {/* Product selection */}
                 <div>
-                  <Label className="text-xs">Producto</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Producto
+                  </Label>
                   <Select
                     value={item.product}
                     onValueChange={(value) => updateItem(item.id, { product: value })}
@@ -555,7 +582,9 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
 
                 {/* Price input */}
                 <div>
-                  <Label className="text-xs">Precio por unidad</Label>
+                  <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                    Precio por unidad
+                  </Label>
                   <CurrencyInput
                     value={item.unit_price || ""}
                     onChange={(value) => updateItem(item.id, { unit_price: value })}
@@ -566,7 +595,9 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
                 {/* Conditional fields based on fertilizer type */}
                 {selectedType.esFertilizanteSuelo ? (
                   <div>
-                    <Label className="text-xs">Total producto utilizado</Label>
+                    <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                      Total producto utilizado
+                    </Label>
                     <Input
                       type="number"
                       value={item.quantity_used || ""}
@@ -577,7 +608,9 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
                 ) : (
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <Label className="text-xs">Dosis (ml)</Label>
+                      <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                        Dosis (ml)
+                      </Label>
                       <Input
                         type="number"
                         value={item.application_dose_ml || ""}
@@ -586,7 +619,9 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Vol. aplicaciones (L)</Label>
+                      <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                        Vol. aplicaciones (L)
+                      </Label>
                       <Input
                         type="number"
                         value={item.application_volume_l || ""}
@@ -595,7 +630,9 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Cant. aplicaciones</Label>
+                      <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+                        Cant. aplicaciones
+                      </Label>
                       <Input
                         type="number"
                         value={item.application_count || ""}
@@ -607,14 +644,14 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
                 )}
 
                 {/* Cost display */}
-                <div className="flex justify-between items-center pt-2 border-t border-border">
-                  <span className="text-sm text-muted-foreground">
+                <div className="flex justify-between items-center pt-2.5 border-t border-stone-200/70 dark:border-border">
+                  <span className="text-xs text-muted-foreground">
                     {selectedType.esFertilizanteSuelo
                       ? `Total producto: ${item.quantity_used || 0}`
                       : `Total producto: ${item.total_product?.toFixed(2) || 0} L`
                     }
                   </span>
-                  <span className="font-semibold text-primary">
+                  <span className="text-sm font-bold text-primary dark:text-foreground tabular-nums">
                     Costo: {formatCurrency(item.cost, true)}
                   </span>
                 </div>
@@ -624,7 +661,7 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="text-destructive hover:text-destructive ml-2"
+                className="h-9 w-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
                 onClick={() => removeItem(item.id)}
               >
                 <Trash2 className="h-4 w-4" />
@@ -636,7 +673,7 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
         <Button
           type="button"
           variant="outline"
-          className="w-full"
+          className="w-full rounded-xl border-dashed border-stone-300 dark:border-border bg-transparent hover:bg-muted/60 text-primary dark:text-foreground text-sm"
           onClick={addItem}
         >
           <Plus className="h-4 w-4 mr-2" />
@@ -646,27 +683,43 @@ export default function InsumosForm({ onSave, onCancel, initialData, existingCos
 
       {/* Total and save buttons */}
       {items.length > 0 && (
-        <div className="p-4 bg-primary/10 rounded-lg">
-          <div className="flex justify-between items-center">
-            <span className="font-medium">Total {selectedType.label}:</span>
-            <span className="text-xl font-bold text-primary">
+        <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-sm font-semibold text-primary dark:text-muted-foreground">
+              Total {selectedType.label}:
+            </span>
+            <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
               {formatCurrency(items.reduce((sum, item) => sum + item.cost, 0), true)}
             </span>
           </div>
         </div>
       )}
 
-      <div className="flex gap-3 pt-4">
+      <div className="flex gap-3 pt-2">
         {initialData ? (
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Cancelar
           </Button>
         ) : (
-          <Button type="button" variant="outline" onClick={handleBack} className="flex-1">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleBack}
+            className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+          >
             Atrás
           </Button>
         )}
-        <Button onClick={handleSave} className="flex-1" disabled={items.length === 0}>
+        <Button
+          onClick={handleSave}
+          className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+          disabled={items.length === 0}
+        >
           Guardar
         </Button>
       </div>

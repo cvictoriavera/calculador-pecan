@@ -77,35 +77,37 @@ export function EditarCurvaRendimientoForm({ open, onOpenChange, onSave, editing
   
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-6xl overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle className="text-xl font-bold text-foreground">
+      <SheetContent className="w-full sm:max-w-5xl overflow-y-auto bg-background">
+        <SheetHeader className="pb-4 border-b border-stone-200/60 dark:border-border">
+          <SheetTitle className="text-base md:text-lg font-bold tracking-tight text-primary dark:text-foreground">
             Configuración de Curva de Rendimiento
           </SheetTitle>
         </SheetHeader>
 
-        <div className="flex flex-col h-full">
-          <div className="flex-1 p-6">
-            <p className="text-muted-foreground mb-4">
+        <div className="flex flex-col pt-4 space-y-5">
+          <div>
+            <p className="text-xs sm:text-sm text-muted-foreground mb-4">
               Define cuántos kilos esperas que produzca UN solo árbol según su edad, bajo condiciones normales de manejo.
             </p>
 
-            <Alert className="mb-6">
-              <Info className="h-4 w-4" />
-              <AlertDescription>
-                <strong>Importante:</strong> Ingresa el valor unitario por árbol. El sistema calculará automáticamente los totales por hectárea basándose en la densidad de plantación de cada monte.
+            <Alert className="mb-5 rounded-xl border border-stone-200/70 dark:border-border bg-card text-foreground">
+              <Info className="h-4 w-4 text-accent" />
+              <AlertDescription className="text-xs sm:text-sm text-muted-foreground">
+                <strong className="text-primary dark:text-foreground">Importante:</strong> Ingresa el valor unitario por árbol. El sistema calculará automáticamente los totales por hectárea basándose en la densidad de plantación de cada monte.
               </AlertDescription>
             </Alert>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-6 h-full min-h-0">
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-5 min-h-0">
               {/* Left Side: Inputs */}
-              <div className="space-y-6 flex flex-col min-h-0">
-                <h3 className="text-lg font-semibold">Estándar de Productividad (Kg/Planta)</h3>
-                <div className="max-w-sm mx-auto lg:mx-0">
-                  <div className="overflow-y-auto space-y-2 max-h-96">
+              <div className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card space-y-4 flex flex-col min-h-0">
+                <h3 className="text-sm font-bold tracking-tight text-primary dark:text-foreground">
+                  Estándar de Productividad (Kg/Planta)
+                </h3>
+                <div className="w-full">
+                  <div className="overflow-y-auto space-y-2 max-h-80 pr-1">
                     {watchedRows.map((row, index) => (
-                      <div key={row.age} className="flex items-center gap-4">
-                        <Label className="w-20 text-sm font-medium">
+                      <div key={row.age} className="flex items-center gap-3">
+                        <Label className="w-16 text-xs font-semibold text-primary/90 dark:text-foreground/85 shrink-0">
                           Año {row.age}
                         </Label>
                         <Controller
@@ -118,11 +120,11 @@ export function EditarCurvaRendimientoForm({ open, onOpenChange, onSave, editing
                               placeholder="0.0"
                               value={field.value || ""}
                               onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                              className="flex-1"
+                              className="flex-1 h-9 tabular-nums"
                             />
                           )}
                         />
-                        <span className="text-sm text-muted-foreground w-8">kg</span>
+                        <span className="text-xs text-muted-foreground w-6 shrink-0">kg</span>
                       </div>
                     ))}
                   </div>
@@ -130,14 +132,14 @@ export function EditarCurvaRendimientoForm({ open, onOpenChange, onSave, editing
                     type="button"
                     variant="outline"
                     onClick={addNewRow}
-                    className="gap-2 mt-4 w-full"
-                    disabled={isSaving} // Deshabilitar si guarda
+                    className="gap-2 mt-4 w-full rounded-xl border-dashed border-stone-300 dark:border-border bg-transparent hover:bg-muted/60 text-primary dark:text-foreground text-sm"
+                    disabled={isSaving}
                   >
                     <Plus className="h-4 w-4" />
                     Agregar Año
                   </Button>
                   {errors.rows && (
-                    <p className="text-sm text-destructive mt-1">
+                    <p className="text-xs text-destructive mt-1.5">
                       {errors.rows.message}
                     </p>
                   )}
@@ -145,29 +147,56 @@ export function EditarCurvaRendimientoForm({ open, onOpenChange, onSave, editing
               </div>
 
               {/* Right Side: Chart */}
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold">Vista Previa de la Curva</h3>
+              <div className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card space-y-4">
+                <h3 className="text-sm font-bold tracking-tight text-primary dark:text-foreground">
+                  Vista Previa de la Curva
+                </h3>
                 <div className="h-80">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={chartData}>
-                      <CartesianGrid strokeDasharray="3 3" />
+                    <LineChart data={chartData} margin={{ top: 8, right: 16, left: 4, bottom: 16 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} />
                       <XAxis
                         dataKey="age"
-                        label={{ value: 'Edad (Años)', position: 'insideBottom', offset: -5 }}
+                        stroke="hsl(var(--muted-foreground))"
+                        tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                        label={{
+                          value: 'Edad (Años)',
+                          position: 'insideBottom',
+                          offset: -8,
+                          fill: 'hsl(var(--muted-foreground))',
+                          fontSize: 11,
+                        }}
                       />
                       <YAxis
-                        label={{ value: 'Kg por Planta', angle: -90, position: 'insideLeft' }}
+                        stroke="hsl(var(--muted-foreground))"
+                        tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                        label={{
+                          value: 'Kg / Planta',
+                          angle: -90,
+                          position: 'insideLeft',
+                          fill: 'hsl(var(--muted-foreground))',
+                          fontSize: 11,
+                        }}
                       />
                       <Tooltip
+                        contentStyle={{
+                          backgroundColor: "hsl(var(--popover))",
+                          color: "hsl(var(--popover-foreground))",
+                          border: "1px solid hsl(var(--border))",
+                          borderRadius: "12px",
+                          fontSize: "12px",
+                        }}
+                        labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600 }}
                         formatter={(value) => [`${value ?? 0} kg`, "Producción"]}
                         labelFormatter={(label) => `Año ${label}`}
                       />
                       <Line
                         type="monotone"
                         dataKey="kg"
-                        stroke="#8884d8"
-                        strokeWidth={2}
-                        dot={{ fill: '#8884d8' }}
+                        stroke="#c49a6c"
+                        strokeWidth={2.5}
+                        dot={{ fill: '#c49a6c', strokeWidth: 2, r: 3 }}
+                        activeDot={{ r: 5, fill: '#c49a6c' }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
@@ -176,14 +205,14 @@ export function EditarCurvaRendimientoForm({ open, onOpenChange, onSave, editing
             </div>
           </div>
 
-          {/* Buttons - Fixed at bottom */}
-          <div className="flex justify-end gap-3 p-6 bg-background">
+          {/* Buttons */}
+          <div className="flex justify-end gap-3 pt-4 border-t border-stone-200/60 dark:border-border">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="gap-2"
-              disabled={isSaving} // Deshabilitar cancelar si guarda
+              className="gap-2 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+              disabled={isSaving}
             >
               <X className="h-4 w-4" />
               Cancelar
@@ -191,8 +220,8 @@ export function EditarCurvaRendimientoForm({ open, onOpenChange, onSave, editing
             <Button
               type="button"
               onClick={handleSubmit(onFormSubmit)}
-              className="gap-2"
-              disabled={isSaving} // Deshabilitar guardar
+              className="gap-2 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+              disabled={isSaving}
             >
               {isSaving ? (
                 <>

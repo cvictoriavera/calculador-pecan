@@ -62,12 +62,16 @@ export default function CostosOportunidadForm({ onSave, onCancel, initialData }:
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="p-4 border border-border rounded-lg bg-secondary/30 space-y-4">
-        <h4 className="font-medium">Arrendamiento</h4>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+      <div className="p-4 rounded-xl border border-stone-200/70 dark:border-border bg-card space-y-4">
+        <h4 className="text-sm font-bold tracking-tight text-primary dark:text-foreground">
+          Arrendamiento
+        </h4>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label>Cantidad</Label>
+            <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+              Cantidad
+            </Label>
             <Controller
               name="cantidad"
               control={control}
@@ -87,7 +91,9 @@ export default function CostosOportunidadForm({ onSave, onCancel, initialData }:
             )}
           </div>
           <div>
-            <Label>Precio por unidad</Label>
+            <Label className="text-xs font-semibold text-primary/90 dark:text-foreground/85 mb-1.5 block">
+              Precio por unidad
+            </Label>
             <Controller
               name="precioUnidad"
               control={control}
@@ -108,18 +114,31 @@ export default function CostosOportunidadForm({ onSave, onCancel, initialData }:
         </div>
       </div>
 
-      <div className="p-4 bg-primary/10 rounded-lg">
-        <div className="flex justify-between items-center">
-          <span className="font-medium">Total Costos de Oportunidad:</span>
-          <span className="text-xl font-bold text-primary">{formatCurrency(total, true)}</span>
+      <div className="p-4 rounded-xl bg-primary/10 dark:bg-card border border-primary/15 dark:border-border">
+        <div className="flex justify-between items-center gap-2">
+          <span className="text-sm font-semibold text-primary dark:text-muted-foreground">
+            Total Costos de Oportunidad:
+          </span>
+          <span className="text-lg sm:text-xl font-extrabold text-primary dark:text-foreground tracking-tight tabular-nums">
+            {formatCurrency(total, true)}
+          </span>
         </div>
       </div>
 
-      <div className="flex gap-3 pt-4">
-        <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+      <div className="flex gap-3 pt-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          className="flex-1 rounded-xl border-stone-200 dark:border-border bg-card hover:bg-muted text-primary dark:text-foreground"
+        >
           Cancelar
         </Button>
-        <Button type="submit" className="flex-1" disabled={total <= 0}>
+        <Button
+          type="submit"
+          className="flex-1 rounded-xl bg-accent hover:bg-accent/90 text-white font-medium"
+          disabled={total <= 0}
+        >
           Guardar
         </Button>
       </div>
